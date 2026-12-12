@@ -55,13 +55,14 @@ class GameHUD:
 
         pause_dir = self.controls_root / "painel_pausado"
         menu_dir = self.controls_root / "botoes_menu"
+        # Painel um pouco mais compacto; botões maiores e em coluna.
         self.pause_panel = self._load(
-            pause_dir / "painel_pausado.png", scaled((470, 221))
+            pause_dir / "painel_pausado.png", scaled((430, 245))
         )
         self.pause_buttons = {
-            "resume": self._load(menu_dir / "continuar.png", scaled((145, 30))),
-            "restart": self._load(menu_dir / "reiniciar.png", scaled((145, 30))),
-            "menu": self._load(menu_dir / "menu_principal.png", scaled((145, 30))),
+            "resume": self._load(menu_dir / "continuar.png", scaled((170, 38))),
+            "restart": self._load(menu_dir / "reiniciar.png", scaled((170, 38))),
+            "menu": self._load(menu_dir / "menu_principal.png", scaled((170, 38))),
         }
 
         # Dois ícones no canto superior direito, sem sobreposição.
@@ -85,23 +86,24 @@ class GameHUD:
         self.pause_panel_rect = self.pause_panel.get_rect(
             center=(self.width // 2, self.height // 2)
         )
-        button_y = self.pause_panel_rect.bottom - 43
         center_x = self.pause_panel_rect.centerx
-        button_gap = 12
-        button_width = self.pause_buttons["resume"].get_width()
+        center_y = self.pause_panel_rect.centery
+        button_spacing = self.pause_buttons["resume"].get_height() + 9
         self.pause_button_rects = {
             "resume": self.pause_buttons["resume"].get_rect(
-                center=(center_x - button_width - button_gap, button_y)
+                center=(center_x, center_y - button_spacing)
             ),
             "restart": self.pause_buttons["restart"].get_rect(
-                center=(center_x, button_y)
+                center=(center_x, center_y)
             ),
             "menu": self.pause_buttons["menu"].get_rect(
-                center=(center_x + button_width + button_gap, button_y)
+                center=(center_x, center_y + button_spacing)
             ),
         }
 
-        self.volume_level = 3  # 0=mudo, 1=baixo, 2=médio, 3=alto.
+        self.volume_level = (
+            self.audio_manager.volume_level if self.audio_manager is not None else 3
+        )  # 0=mudo, 1=baixo, 2=médio, 3=alto.
         self.paused = False
         self.hovered_control = None
 

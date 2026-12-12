@@ -415,7 +415,7 @@ class GameOverScreen:
         # e têm dimensões consistentes; usamos todos de 0 a 9.
         self.digits = {}
         digits_root = self.root / "numeros"
-        digit_height = max(1, round(48 * self.scale))
+        digit_height = max(1, round(38 * self.scale))
         for number in range(10):
             path = digits_root / f"numero_{number}.png"
             source = self._load(path)

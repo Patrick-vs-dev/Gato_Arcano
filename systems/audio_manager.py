@@ -8,6 +8,7 @@ class AudioManager:
     def __init__(self, project_root: Path):
         self.root = Path(project_root) / "assets" / "sons"
         self.master_volume = 1.0
+        self.volume_level = 3
         self.music_key = None
         self.sounds = {}
         self.music_files = {
@@ -123,7 +124,8 @@ class AudioManager:
 
     def set_volume_level(self, level):
         # 0=mudo, 1=baixo, 2=médio, 3=alto.
-        self.master_volume = (0.0, 0.25, 0.60, 1.0)[max(0, min(3, int(level)))]
+        self.volume_level = max(0, min(3, int(level)))
+        self.master_volume = (0.0, 0.25, 0.60, 1.0)[self.volume_level]
         if pygame.mixer.get_init():
             pygame.mixer.music.set_volume(self.master_volume * 0.55)
         for sound in self.sounds.values():
@@ -131,6 +133,14 @@ class AudioManager:
                 sound.set_volume(self.master_volume)
         if self.cicada_flight:
             self.cicada_flight.set_volume(self.master_volume * 0.30)
+        for channel_name, multiplier in (("cicada_flight_channel", 0.30),
+                                         ("ambient_channel", 0.16)):
+            channel = getattr(self, channel_name, None)
+            if channel:
+                try:
+                    channel.set_volume(self.master_volume * multiplier)
+                except pygame.error:
+                    pass
 
     def stop_music(self):
         if pygame.mixer.get_init():

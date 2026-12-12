@@ -4,6 +4,7 @@ import pygame
 from levels.level_1 import LOGICAL_HEIGHT, LOGICAL_WIDTH, Level1
 from menu import Menu
 from systems.audio_manager import AudioManager
+from systems.score_manager import ScoreManager
 
 
 class Game:
@@ -19,6 +20,7 @@ class Game:
 
         self.project_root = Path(__file__).resolve().parent
         self.audio = AudioManager(self.project_root)
+        self.score_manager = ScoreManager(self.project_root)
         self.logical_size = (LOGICAL_WIDTH, LOGICAL_HEIGHT)
         self.display_size = self._get_display_size()
         self.window = pygame.display.set_mode(self.display_size, pygame.FULLSCREEN)
@@ -27,7 +29,8 @@ class Game:
         self.clock = pygame.time.Clock()
         self.state = "menu"
         self.level = None
-        self.menu = Menu(self.canvas, self.audio)
+        self.saved_end_state = None
+        self.menu = Menu(self.canvas, self.audio, self.score_manager)
         self.running = True
         self.viewport_rect = pygame.Rect(0, 0, *self.logical_size)
         self.audio.play_music("menu")
@@ -62,9 +65,6 @@ class Game:
                 self._start_level("duo")
             elif action == "quit":
                 self.running = False
-            elif action in ("scores", "credits"):
-                self.audio.play_effect("interface.erro")
-                print(f"Opção ainda não implementada: {action}")
 
         elif self.state == "playing" and self.level is not None:
             logical_events = self._convert_mouse_events(events)
@@ -82,9 +82,13 @@ class Game:
                 self._start_level(mode)
                 return
             self.level.update(dt)
+            if self.level.end_state is not None and self.saved_end_state is None:
+                self.score_manager.add_score(self.level.score, self.level.mode)
+                self.saved_end_state = self.level.end_state
 
     def _start_level(self, mode):
         self.level = Level1(self.canvas, mode=mode, audio_manager=self.audio)
+        self.saved_end_state = None
         self.state = "playing"
         self.audio.play_music("fase", force=True)
 
