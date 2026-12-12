@@ -101,15 +101,18 @@ class GameHUD:
         center_x = self.pause_panel_rect.centerx
         center_y = self.pause_panel_rect.centery
         button_spacing = self.pause_buttons["resume"].get_height() + 9
+        # Os três botões ficam abaixo do título "PAUSADO".
+        # O deslocamento mantém o último botão dentro do painel.
+        buttons_start_y = center_y + 2
         self.pause_button_rects = {
             "resume": self.pause_buttons["resume"].get_rect(
-                center=(center_x, center_y - button_spacing)
+                center=(center_x, buttons_start_y)
             ),
             "restart": self.pause_buttons["restart"].get_rect(
-                center=(center_x, center_y)
+                center=(center_x, buttons_start_y + button_spacing)
             ),
             "menu": self.pause_buttons["menu"].get_rect(
-                center=(center_x, center_y + button_spacing)
+                center=(center_x, buttons_start_y + 2 * button_spacing)
             ),
         }
 
