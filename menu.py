@@ -15,6 +15,7 @@ class Menu:
             self.audio_manager.volume_level if self.audio_manager is not None else 3
         )
         self.view = "main"
+        self.selected_character = "pink"
 
         self.assets_path = (
             Path(__file__).resolve().parent / "assets" / "imagens" / "menu"
@@ -54,6 +55,33 @@ class Menu:
         self.frame_durations = [1.5, 0.15, 0.15, 0.20]
         self.cat_rect = self.cat_frames[0].get_rect(
             bottomleft=(35, self.height - 205)
+        )
+
+        self.character_frames = {
+            "pink": self.cat_frames,
+            "black": [
+                self.fit_image(
+                    self._load(f"gato preto/gato_sombrio_{number:02d}_" +
+                               suffix + ".png"),
+                    (310, 270),
+                )
+                for number, suffix in (
+                    (1, "olho_aberto"), (2, "piscando"),
+                    (3, "sorrindo"), (4, "olhando")
+                )
+            ],
+        }
+        self.arrow_left = self.fit_image(
+            self._load("Flecha de Pedra com Musgo.png"), (76, 58)
+        )
+        self.arrow_right = self.fit_image(
+            self._load("Seta de Pedra com Musgo Pixelado.png"), (76, 58)
+        )
+        self.arrow_left_rect = self.arrow_left.get_rect(
+            midright=(self.cat_rect.centerx - 12, self.cat_rect.bottom + 34)
+        )
+        self.arrow_right_rect = self.arrow_right.get_rect(
+            midleft=(self.cat_rect.centerx + 12, self.cat_rect.bottom + 34)
         )
 
         # A ordem mantém os botões principais juntos e inclui Como Jogar.
@@ -171,6 +199,14 @@ class Menu:
                 return "quit"
 
             if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                if self.arrow_left_rect.collidepoint(event.pos) or self.arrow_right_rect.collidepoint(event.pos):
+                    self.selected_character = (
+                        "black" if self.selected_character == "pink" else "pink"
+                    )
+                    if self.audio_manager:
+                        self.audio_manager.play_effect("interface.selecionar")
+                    return None
+
                 if self.volume_rect.collidepoint(event.pos):
                     self.volume_level = (self.volume_level + 1) % 4
                     if self.audio_manager:
@@ -252,7 +288,10 @@ class Menu:
 
         self.window.blit(self.background, (0, 0))
         self.window.blit(self.logo, self.logo_rect)
-        self.window.blit(self.cat_frames[self.current_frame], self.cat_rect)
+        selected_frames = self.character_frames[self.selected_character]
+        self.window.blit(selected_frames[self.current_frame], self.cat_rect)
+        self.window.blit(self.arrow_left, self.arrow_left_rect)
+        self.window.blit(self.arrow_right, self.arrow_right_rect)
 
         volume_key = ("mute", "low", "medium", "high")[self.volume_level]
         self.window.blit(self.volume_icons[volume_key], self.volume_rect)
@@ -274,13 +313,13 @@ class Menu:
 
         # Controles resumidos na tela principal, ao lado dos botoes.
         self._draw_control_card(
-            "PLAYER 1 - SOLO",
+            "GATO ROSA",
             "MOVIMENTAR: SETAS",
             "ATIRAR: ESPACO",
             y=300,
         )
         self._draw_control_card(
-            "PLAYER 2 - DUO",
+            "GATO PRETO",
             "MOVIMENTAR: W A S D",
             "ATIRAR: F",
             y=465,

@@ -29,9 +29,11 @@ class AnimatedPlayer:
     """Jogador com voo, movimento, parada, retorno, dano e morte."""
 
     def __init__(self, asset_root, player_folder, position, controls,
-                 shoot_key, player_index, audio_manager=None):
+                 shoot_key, player_index, audio_manager=None,
+                 character_type=None):
         self.asset_path = asset_root / player_folder
         self.controls = controls
+        self.character_type = character_type or ("pink" if player_index == 0 else "black")
         self.shoot_key = shoot_key
         self.player_index = player_index
         self.audio = audio_manager
@@ -49,7 +51,7 @@ class AnimatedPlayer:
         self.was_moving = False
         self.death_animation_done = False
 
-        if player_index == 0:
+        if self.character_type == "pink":
             folders = {
                 "idle": ("idle_flight", "idle_flight_"),
                 "move": ("movement", "movement_"),
@@ -513,12 +515,14 @@ class GameOverScreen:
 class Level1:
     """Fase solo/duo, combate, áudio, meta de 10 mil e telas finais."""
 
-    def __init__(self, screen, mode="solo", audio_manager=None):
+    def __init__(self, screen, mode="solo", audio_manager=None,
+                 selected_character="pink"):
         if mode not in {"solo", "duo"}:
             raise ValueError("O modo deve ser 'solo' ou 'duo'.")
         self.screen = screen
         self.width, self.height = screen.get_size()
         self.mode = mode
+        self.selected_character = selected_character if selected_character in {"pink", "black"} else "pink"
         self.audio = audio_manager
         self.mouse_position = (0, 0)
         self.project_root = Path(__file__).resolve().parents[1]
@@ -539,7 +543,7 @@ class Level1:
             (1450, 420, 10, 165, 165)])
 
         self.players = self._create_players()
-        self.hud = GameHUD(self.screen, self.ui_assets, self.mode, self.audio)
+        self.hud = GameHUD(self.screen, self.ui_assets, self.mode, self.audio, self.players)
         self.score = 0
         self.elapsed = 0.0
         self.spawn_timer = 1.5
@@ -595,18 +599,31 @@ class Level1:
 
     def _create_players(self):
         root = self.character_root
-        players = [AnimatedPlayer(
-            root, "assets player 1", (self.width * .27, self.height * .55),
-            {"left": pygame.K_LEFT, "right": pygame.K_RIGHT,
-             "up": pygame.K_UP, "down": pygame.K_DOWN},
-            pygame.K_SPACE, 0, self.audio)]
-        if self.mode == "duo":
-            players.append(AnimatedPlayer(
+        if self.mode == "solo":
+            if self.selected_character == "black":
+                return [AnimatedPlayer(
+                    root, "assets player 2", (self.width * .27, self.height * .55),
+                    {"left": pygame.K_a, "right": pygame.K_d,
+                     "up": pygame.K_w, "down": pygame.K_s},
+                    pygame.K_f, 0, self.audio, character_type="black")]
+            return [AnimatedPlayer(
+                root, "assets player 1", (self.width * .27, self.height * .55),
+                {"left": pygame.K_LEFT, "right": pygame.K_RIGHT,
+                 "up": pygame.K_UP, "down": pygame.K_DOWN},
+                pygame.K_SPACE, 0, self.audio, character_type="pink")]
+
+        return [
+            AnimatedPlayer(
+                root, "assets player 1", (self.width * .27, self.height * .55),
+                {"left": pygame.K_LEFT, "right": pygame.K_RIGHT,
+                 "up": pygame.K_UP, "down": pygame.K_DOWN},
+                pygame.K_SPACE, 0, self.audio, character_type="pink"),
+            AnimatedPlayer(
                 root, "assets player 2", (self.width * .42, self.height * .70),
                 {"left": pygame.K_a, "right": pygame.K_d,
                  "up": pygame.K_w, "down": pygame.K_s},
-                pygame.K_f, 1, self.audio))
-        return players
+                pygame.K_f, 1, self.audio, character_type="black"),
+        ]
 
     def _load_projectile_animations(self):
         base = self.character_root / "Assets_Projeteis_Players"

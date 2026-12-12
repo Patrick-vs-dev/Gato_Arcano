@@ -8,11 +8,13 @@ class GameHUD:
 
     UI_SCALE = 0.80  # Redução uniforme de 20% dos assets da interface.
 
-    def __init__(self, screen: pygame.Surface, assets_root: Path, mode: str, audio_manager=None):
+    def __init__(self, screen: pygame.Surface, assets_root: Path, mode: str,
+                 audio_manager=None, players=None):
         self.screen = screen
         self.width, self.height = screen.get_size()
         self.mode = mode
         self.audio_manager = audio_manager
+        self.players = players or []
         self.ui_root = assets_root / "Assets_UI_Gato_Arcano"
         self.controls_root = assets_root / "Assets_UI_Controles_Gato_Arcano"
 
@@ -26,6 +28,12 @@ class GameHUD:
             2: self._load(self.ui_root / "vidas" / "vidas_2.png", scaled((210, 101))),
             1: self._load(self.ui_root / "vidas" / "vidas_3.png", scaled((210, 101))),
             0: self._load(self.ui_root / "vidas" / "vidas_4.png", scaled((210, 101))),
+        }
+
+        portraits_dir = self.ui_root / "vidas"
+        self.portraits = {
+            "pink": self._load(portraits_dir / "rosto_gato_rosa.png", scaled((58, 58))),
+            "black": self._load(portraits_dir / "rosto_gato_preto.png", scaled((58, 58))),
         }
 
         # Contador de pontos.
@@ -74,10 +82,14 @@ class GameHUD:
         )
 
         # Vidas ficam lado a lado no duo.
-        self.life_positions = [(12, 8)]
+        portrait_width = self.portraits["pink"].get_width()
+        self.life_positions = [(12 + portrait_width + 8, 8)]
+        self.portrait_positions = [(12, 25)]
         if self.mode == "duo":
             life_width = self.life_images[3].get_width()
-            self.life_positions.append((12 + life_width + 10, 8))
+            second_x = self.life_positions[0][0] + life_width + 18
+            self.life_positions.append((second_x + portrait_width + 8, 8))
+            self.portrait_positions.append((second_x, 25))
 
         self.score_rect = self.score_frame.get_rect(
             midtop=(self.width // 2, 5)
@@ -176,6 +188,8 @@ class GameHUD:
         # Vidas: no duo, os dois indicadores ficam na mesma linha.
         for index, player in enumerate(players):
             self._draw_lives(player.lives, self.life_positions[index])
+            portrait = self.portraits[player.character_type]
+            self.screen.blit(portrait, self.portrait_positions[index])
 
         # Contador central.
         self.screen.blit(self.score_frame, self.score_rect)

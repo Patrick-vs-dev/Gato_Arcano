@@ -60,7 +60,7 @@ class Game:
         if self.state == "menu":
             action = self.menu.run(self._convert_mouse_events(events), dt)
             if action == "start":
-                self._start_level("solo")
+                self._start_level("solo", self.menu.selected_character)
             elif action == "duo":
                 self._start_level("duo")
             elif action == "quit":
@@ -78,16 +78,20 @@ class Game:
                 return
             if action == "restart":
                 mode = self.level.mode
+                selected_character = self.level.selected_character
                 self.level.stop_audio()
-                self._start_level(mode)
+                self._start_level(mode, selected_character)
                 return
             self.level.update(dt)
             if self.level.end_state is not None and self.saved_end_state is None:
                 self.score_manager.add_score(self.level.score, self.level.mode)
                 self.saved_end_state = self.level.end_state
 
-    def _start_level(self, mode):
-        self.level = Level1(self.canvas, mode=mode, audio_manager=self.audio)
+    def _start_level(self, mode, selected_character="pink"):
+        self.level = Level1(
+            self.canvas, mode=mode, audio_manager=self.audio,
+            selected_character=selected_character
+        )
         self.saved_end_state = None
         self.state = "playing"
         self.audio.play_music("fase", force=True)
