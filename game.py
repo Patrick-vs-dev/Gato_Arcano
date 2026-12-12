@@ -1,111 +1,110 @@
-
 import pygame
+
+from levels.level_1 import LOGICAL_HEIGHT, LOGICAL_WIDTH, Level1
 from menu import Menu
 
 
 class Game:
+    """Controla janela, escala lógica e estados principais do jogo."""
 
     def __init__(self):
-
         pygame.init()
 
-        # Configuração da janela
-        self.width = 1280
-        self.height = 720
+        self.logical_size = (LOGICAL_WIDTH, LOGICAL_HEIGHT)
+        self.display_size = self._get_display_size()
 
+        # A janela usa a resolução atual do monitor; o jogo é desenhado
+        # em uma resolução lógica 16:9 e escalado sem distorcer os sprites.
         self.window = pygame.display.set_mode(
-            (self.width, self.height)
+            self.display_size,
+            pygame.FULLSCREEN,
         )
-
         pygame.display.set_caption("Gato Arcano")
 
+        self.canvas = pygame.Surface(self.logical_size).convert()
         self.clock = pygame.time.Clock()
 
-        # Dados do jogo
         self.score = 0
         self.lives = 3
         self.state = "menu"
-
-        # Inicialização do menu
-        self.menu = Menu(self.window)
-
+        self.level = None
+        self.menu = Menu(self.canvas)
         self.running = True
 
+    @staticmethod
+    def _get_display_size() -> tuple[int, int]:
+        info = pygame.display.Info()
+        width = info.current_w or LOGICAL_WIDTH
+        height = info.current_h or LOGICAL_HEIGHT
+        return width, height
+
     def run(self):
+        try:
+            while self.running:
+                dt = min(self.clock.tick(60) / 1000.0, 0.05)
+                events = pygame.event.get()
 
-        while self.running:
+                for event in events:
+                    if event.type == pygame.QUIT:
+                        self.running = False
 
-            # Tempo entre os quadros
-            dt = self.clock.tick(60) / 1000
+                if self.running:
+                    self.update(events, dt)
+                    self.draw()
+                    self._present()
+        finally:
+            pygame.quit()
 
-            events = pygame.event.get()
-
-            for event in events:
-
-                if event.type == pygame.QUIT:
-                    self.running = False
-
-            self.update(events, dt)
-            self.draw()
-
-            pygame.display.flip()
-
-        pygame.quit()
-
-    def update(self, events, dt):
-
+    def update(self, events, dt: float):
         if self.state == "menu":
-
             action = self.menu.run(events, dt)
 
             if action == "start":
-                self.state = "playing"
-
+                self._start_level("solo")
+            elif action == "duo":
+                self._start_level("duo")
             elif action == "quit":
                 self.running = False
-
-            elif action in ("duo", "scores", "credits"):
+            elif action in ("scores", "credits"):
                 print(f"Opção selecionada: {action}")
 
-        elif self.state == "playing":
+        elif self.state == "playing" and self.level is not None:
+            action = self.level.handle_events(events)
+            if action == "menu":
+                self.level = None
+                self.state = "menu"
+                return
 
-            for event in events:
+            self.level.update(dt)
 
-                if event.type == pygame.KEYDOWN:
-
-                    if event.key == pygame.K_ESCAPE:
-                        self.state = "menu"
-
-            self.check_victory()
-            self.check_game_over()
+    def _start_level(self, mode: str) -> None:
+        self.level = Level1(self.canvas, mode=mode)
+        self.state = "playing"
 
     def draw(self):
-
         if self.state == "menu":
-
             self.menu.draw()
+        elif self.state == "playing" and self.level is not None:
+            self.level.draw()
+        else:
+            self.canvas.fill((18, 10, 35))
 
-        elif self.state == "playing":
+    def _present(self) -> None:
+        window_width, window_height = self.window.get_size()
+        scale = min(
+            window_width / LOGICAL_WIDTH,
+            window_height / LOGICAL_HEIGHT,
+        )
 
-            self.window.fill((30, 20, 55))
+        scaled_size = (
+            max(1, round(LOGICAL_WIDTH * scale)),
+            max(1, round(LOGICAL_HEIGHT * scale)),
+        )
+        frame = pygame.transform.smoothscale(self.canvas, scaled_size)
 
-            font = pygame.font.Font(None, 48)
-
-            text = font.render(
-                "FASE EM DESENVOLVIMENTO",
-                True,
-                (255, 255, 255)
-            )
-
-            self.window.blit(
-                text,
-                text.get_rect(
-                    center=(self.width // 2, self.height // 2)
-                )
-            )
-
-    def check_victory(self):
-        return False
-
-    def check_game_over(self):
-        return self.lives <= 0
+        self.window.fill((0, 0, 0))
+        destination = frame.get_rect(
+            center=(window_width // 2, window_height // 2)
+        )
+        self.window.blit(frame, destination)
+        pygame.display.flip()
