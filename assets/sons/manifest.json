@@ -1,0 +1,46 @@
+{
+  "base": "assets/sons/",
+  "musicas": {
+    "menu": "musicas/menu.wav",
+    "fase": "musicas/fase_ceu.wav",
+    "fase_intensa": "musicas/fase_ceu_intensa.wav",
+    "fase_climax": "musicas/fase_ceu_climax.wav",
+    "final": "musicas/final.wav"
+  },
+  "efeitos": {
+    "interface": {
+      "clique": "efeitos/interface/clique.ogg",
+      "selecionar": "efeitos/interface/selecionar.ogg",
+      "confirmar": "efeitos/interface/confirmar.ogg",
+      "voltar": "efeitos/interface/voltar.ogg",
+      "fechar": "efeitos/interface/fechar.ogg",
+      "erro": "efeitos/interface/erro.ogg",
+      "alternar": "efeitos/interface/alternar.ogg"
+    },
+    "jogador_1": {
+      "disparo": "efeitos/jogador_1/disparo_dourado.wav",
+      "impacto": "efeitos/jogador_1/impacto_magico.wav",
+      "dano": "efeitos/jogador_1/dano.wav",
+      "morte": "efeitos/jogador_1/morte.wav"
+    },
+    "jogador_2": {
+      "disparo": "efeitos/jogador_2/disparo_azul.wav",
+      "impacto": "efeitos/jogador_2/impacto_magico.wav",
+      "dano": "efeitos/jogador_2/dano.wav",
+      "morte": "efeitos/jogador_2/morte.wav"
+    },
+    "cigarra": {
+      "voo_loop": "efeitos/cigarra/voo_loop.ogg",
+      "dano": "efeitos/cigarra/dano.ogg",
+      "morte_explosao": "efeitos/cigarra/morte_explosao.ogg"
+    },
+    "pontuacao": {
+      "pontos": "efeitos/pontuacao/pontos.ogg",
+      "bonus": "efeitos/pontuacao/bonus.ogg"
+    },
+    "ambiente": {
+      "ambiente_magico_loop": "efeitos/ambiente/ambiente_magico_loop.ogg"
+    }
+  },
+  "nota": "Arquivos originais extraídos dos pacotes enviados; nomes renomeados para uso no jogo. Sem edição ou conversão."
+}

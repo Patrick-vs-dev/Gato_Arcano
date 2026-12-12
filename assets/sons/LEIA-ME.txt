@@ -1,0 +1,28 @@
+GATO ARCANO — SONS ORGANIZADOS
+===============================
+
+Copie o conteúdo desta pasta para o diretório assets/sons/ do projeto.
+Os caminhos do manifest.json são relativos a assets/sons/.
+
+MÚSICAS
+- menu.wav: tela inicial (Title Screen).
+- fase_ceu.wav: música principal de gameplay (Level 1).
+- fase_ceu_intensa.wav: variação para momento mais intenso (Level 2).
+- fase_ceu_climax.wav: variação de clímax (Level 3).
+- final.wav: faixa Ending; indicada para encerramento/créditos. Testar antes de decidir se serve para Game Over.
+
+EFEITOS
+- interface/: clique, seleção, confirmação, voltar, fechar, erro, alternar.
+- jogador_1/: disparo dourado, impacto, dano e morte.
+- jogador_2/: disparo azul, impacto, dano e morte.
+- cigarra/: loop de voo, dano e morte/explosão.
+- pontuacao/: pontos e bônus.
+- ambiente/: loop mágico/espacial opcional.
+
+OBSERVAÇÕES
+1. Todos os áudios são os arquivos originais dos pacotes fornecidos; apenas foram renomeados e organizados.
+2. Não houve corte, mixagem, normalização ou conversão.
+3. O som de voo da cigarra e o ambiente são sons de motor espacial do pacote Sci-Fi. São escolhas provisórias por tema, não gravações reais de insetos/vento. Avalie ouvindo; se não combinarem, não os use.
+4. A música Ending pode ser mais apropriada para encerramento do que Game Over.
+5. Músicas em WAV e efeitos em WAV/OGG são compatíveis com pygame.mixer.
+6. Consulte LICENCA_*.txt para as declarações de licença/origem dos pacotes.
