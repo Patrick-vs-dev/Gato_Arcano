@@ -1,0 +1,25 @@
+GATO ARCANO — PROTAGONISTA 2 (GATO PRETO)
+Sprites individuais recortados dos arquivos enviados.
+
+Pastas:
+- idle_flight/: voo parado (6 frames)
+- dash/: disparada/avanço rápido (6 frames)
+- turning/: virada de direção (6 frames)
+- stopping/: desaceleração e parada (6 frames)
+- damage/: recebendo dano (6 frames)
+- death/: morte e desaparecimento (6 frames)
+
+Total: 36 PNGs com transparência preservada.
+
+Os recortes seguem o contorno visível do personagem e preservam efeitos mágicos
+que pertencem a cada frame. As imagens individuais podem ter larguras diferentes
+porque os efeitos de movimento variam de um quadro para outro.
+
+IMPORTANTE PARA O PYGAME:
+Não use o retângulo completo de cada PNG como hitbox. Os rastros e brilhos são
+efeitos visuais, não partes do corpo. Crie uma hitbox independente, ajustada ao
+corpo do gato. Para evitar tremores, alinhe todos os frames por um pivot comum
+(por exemplo, centro horizontal do corpo e base das patas), em vez de centralizar
+cada recorte automaticamente.
+
+Os arquivos estão nomeados em ordem: frame_01.png até frame_06.png.

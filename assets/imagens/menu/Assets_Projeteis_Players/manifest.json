@@ -1,0 +1,104 @@
+{
+  "player_1": {
+    "cor": "dourado",
+    "pasta": "player_1_dourado",
+    "assets": {
+      "01_orbe_magico.png": {
+        "arquivo": "player_1_dourado/01_orbe_magico.png",
+        "dimensoes_px": [
+          176,
+          173
+        ]
+      },
+      "02_orbe_magico_alternativo.png": {
+        "arquivo": "player_1_dourado/02_orbe_magico_alternativo.png",
+        "dimensoes_px": [
+          176,
+          167
+        ]
+      },
+      "03_projetil_estrela.png": {
+        "arquivo": "player_1_dourado/03_projetil_estrela.png",
+        "dimensoes_px": [
+          176,
+          136
+        ]
+      },
+      "04_disparo_energia.png": {
+        "arquivo": "player_1_dourado/04_disparo_energia.png",
+        "dimensoes_px": [
+          176,
+          82
+        ]
+      },
+      "05_explosao_impacto.png": {
+        "arquivo": "player_1_dourado/05_explosao_impacto.png",
+        "dimensoes_px": [
+          176,
+          175
+        ]
+      },
+      "06_fragmentos_magicos.png": {
+        "arquivo": "player_1_dourado/06_fragmentos_magicos.png",
+        "dimensoes_px": [
+          176,
+          153
+        ]
+      }
+    }
+  },
+  "player_2": {
+    "cor": "azul",
+    "pasta": "player_2_azul",
+    "assets": {
+      "01_orbe_magico.png": {
+        "arquivo": "player_2_azul/01_orbe_magico.png",
+        "dimensoes_px": [
+          176,
+          172
+        ]
+      },
+      "02_orbe_magico_alternativo.png": {
+        "arquivo": "player_2_azul/02_orbe_magico_alternativo.png",
+        "dimensoes_px": [
+          176,
+          165
+        ]
+      },
+      "03_projetil_estrela.png": {
+        "arquivo": "player_2_azul/03_projetil_estrela.png",
+        "dimensoes_px": [
+          176,
+          137
+        ]
+      },
+      "04_disparo_energia.png": {
+        "arquivo": "player_2_azul/04_disparo_energia.png",
+        "dimensoes_px": [
+          176,
+          81
+        ]
+      },
+      "05_explosao_impacto.png": {
+        "arquivo": "player_2_azul/05_explosao_impacto.png",
+        "dimensoes_px": [
+          176,
+          175
+        ]
+      },
+      "06_fragmentos_magicos.png": {
+        "arquivo": "player_2_azul/06_fragmentos_magicos.png",
+        "dimensoes_px": [
+          176,
+          151
+        ]
+      }
+    }
+  },
+  "observacoes": [
+    "Os sprites foram separados por cor: dourado para Player 1 e azul para Player 2.",
+    "Cada asset foi recortado pelos pixels visíveis, com fundo transparente.",
+    "Os arquivos foram limitados a 176 px no maior lado para manter os efeitos proporcionais na tela.",
+    "A área visual inclui partículas e brilhos destacados. Para colisão de gameplay, use um retângulo/círculo de hitbox próprio, menor que o efeito visual."
+  ]
+}

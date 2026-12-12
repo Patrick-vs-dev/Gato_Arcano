@@ -1,0 +1,97 @@
+{
+  "viewport_reference": [
+    1280,
+    720
+  ],
+  "score_counter": {
+    "frame": "contador_pontos/moldura_contador.png",
+    "recommended_screen_size_px": [
+      420,
+      190
+    ],
+    "digits_folder": "contador_pontos/numeros/",
+    "digits": {
+      "0": "contador_pontos/numeros/numero_0.png",
+      "1": "contador_pontos/numeros/numero_1.png",
+      "2": "contador_pontos/numeros/numero_2.png",
+      "3": "contador_pontos/numeros/numero_3.png",
+      "4": "contador_pontos/numeros/numero_4.png",
+      "5": "contador_pontos/numeros/numero_5.png",
+      "6": "contador_pontos/numeros/numero_6.png",
+      "7": "contador_pontos/numeros/numero_7.png",
+      "8": "contador_pontos/numeros/numero_8.png",
+      "9": "contador_pontos/numeros/numero_9.png"
+    },
+    "digit_pixel_sizes": {
+      "0": [
+        30,
+        36
+      ],
+      "1": [
+        28,
+        42
+      ],
+      "2": [
+        30,
+        35
+      ],
+      "3": [
+        30,
+        32
+      ],
+      "4": [
+        30,
+        33
+      ],
+      "5": [
+        30,
+        32
+      ],
+      "6": [
+        30,
+        33
+      ],
+      "7": [
+        30,
+        33
+      ],
+      "8": [
+        30,
+        33
+      ],
+      "9": [
+        30,
+        35
+      ]
+    },
+    "note": "Os dígitos foram reduzidos para caber pelo menos seis em sequência no espaço interno da moldura."
+  },
+  "life_bars": {
+    "folder": "vidas/",
+    "files": [
+      "vidas/vidas_1.png",
+      "vidas/vidas_2.png",
+      "vidas/vidas_3.png",
+      "vidas/vidas_4.png"
+    ],
+    "pixel_sizes": {
+      "vidas_1.png": [
+        300,
+        143
+      ],
+      "vidas_2.png": [
+        300,
+        142
+      ],
+      "vidas_3.png": [
+        300,
+        143
+      ],
+      "vidas_4.png": [
+        300,
+        144
+      ]
+    },
+    "recommended_screen_size_px": "até 300x150 por barra"
+  }
+}

@@ -1,0 +1,21 @@
+GATO ARCANO — PROTAGONISTA 1
+Sprites individuais recortados das cinco folhas enviadas.
+
+ESTRUTURA
+idle_flight/  — voo parado (6 frames)
+movement/     — movimento/voo (6 frames)
+stopping/     — desaceleração/parada (6 frames)
+turning/      — virada de direção (6 frames)
+damage/       — animação ao receber dano (6 frames)
+death/        — animação de morte/desaparecimento (6 frames)
+
+FORMATO
+- PNG com transparência.
+- Cada arquivo foi recortado para remover as margens transparentes.
+- Os efeitos visuais (rastros, arcos, faíscas e fumaça) foram preservados quando pertencem ao frame.
+- Os frames estão numerados na ordem visual da folha original.
+
+IMPORTANTE SOBRE COLISÃO
+O recorte justo melhora o alinhamento visual, mas não deve ser usado como hitbox definitivo.
+Efeitos como rastros e faíscas aumentam a área da imagem sem aumentar o corpo do personagem.
+No Pygame, configure um Rect de colisão menor e independente da imagem, ajustado ao corpo do gato.

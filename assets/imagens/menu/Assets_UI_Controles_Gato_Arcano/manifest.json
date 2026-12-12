@@ -1,0 +1,98 @@
+{
+  "observacao": "A barra horizontal de carregamento/progresso foi intencionalmente excluída, conforme solicitado.",
+  "controles": {
+    "play.png": "controles/play.png",
+    "pause.png": "controles/pause.png",
+    "volume_alto.png": "controles/volume_alto.png",
+    "volume_medio.png": "controles/volume_medio.png",
+    "volume_baixo.png": "controles/volume_baixo.png",
+    "volume_mudo.png": "controles/volume_mudo.png",
+    "configuracoes.png": "controles/configuracoes.png",
+    "fechar.png": "controles/fechar.png"
+  },
+  "painel_pausado": "painel_pausado/painel_pausado.png",
+  "botoes_menu": {
+    "continuar.png": "botoes_menu/continuar.png",
+    "reiniciar.png": "botoes_menu/reiniciar.png",
+    "menu_principal.png": "botoes_menu/menu_principal.png"
+  },
+  "icones": {
+    "patinha.png": "icones/patinha.png",
+    "estrela.png": "icones/estrela.png",
+    "cristal.png": "icones/cristal.png",
+    "simbolo_magico.png": "icones/simbolo_magico.png"
+  },
+  "dimensoes_px": {
+    "controles": {
+      "play.png": [
+        110,
+        112
+      ],
+      "pause.png": [
+        105,
+        112
+      ],
+      "volume_alto.png": [
+        103,
+        112
+      ],
+      "volume_medio.png": [
+        101,
+        112
+      ],
+      "volume_baixo.png": [
+        102,
+        112
+      ],
+      "volume_mudo.png": [
+        101,
+        112
+      ],
+      "configuracoes.png": [
+        101,
+        112
+      ],
+      "fechar.png": [
+        96,
+        112
+      ]
+    },
+    "painel_pausado": [
+      470,
+      221
+    ],
+    "botoes_menu": {
+      "continuar.png": [
+        310,
+        61
+      ],
+      "reiniciar.png": [
+        310,
+        63
+      ],
+      "menu_principal.png": [
+        310,
+        64
+      ]
+    },
+    "icones": {
+      "patinha.png": [
+        82,
+        72
+      ],
+      "estrela.png": [
+        71,
+        82
+      ],
+      "cristal.png": [
+        61,
+        82
+      ],
+      "simbolo_magico.png": [
+        82,
+        72
+      ]
+    }
+  },
+  "nota": "Todos os PNGs mantêm transparência e foram recortados rente aos pixels visíveis. Tamanhos são limites compactos sugeridos, podem ser escalados no Pygame."
+}

@@ -1,0 +1,389 @@
+{
+  "source": "Cigarra Roxa_ Animações de Voo e Explosão.webp",
+  "source_size": [
+    2048,
+    682
+  ],
+  "grid": {
+    "columns": 6,
+    "rows": 3
+  },
+  "sequences": {
+    "fly": {
+      "label": "Voo normal",
+      "frames": [
+        {
+          "file": "fly/fly_01.png",
+          "frame": 1,
+          "size": [
+            255,
+            197
+          ],
+          "source_cell": [
+            0,
+            0,
+            341,
+            227
+          ],
+          "trim_bbox_in_cell": [
+            79,
+            7,
+            334,
+            204
+          ]
+        },
+        {
+          "file": "fly/fly_02.png",
+          "frame": 2,
+          "size": [
+            260,
+            185
+          ],
+          "source_cell": [
+            341,
+            0,
+            683,
+            227
+          ],
+          "trim_bbox_in_cell": [
+            62,
+            15,
+            322,
+            200
+          ]
+        },
+        {
+          "file": "fly/fly_03.png",
+          "frame": 3,
+          "size": [
+            280,
+            178
+          ],
+          "source_cell": [
+            683,
+            0,
+            1024,
+            227
+          ],
+          "trim_bbox_in_cell": [
+            42,
+            26,
+            322,
+            204
+          ]
+        },
+        {
+          "file": "fly/fly_04.png",
+          "frame": 4,
+          "size": [
+            273,
+            145
+          ],
+          "source_cell": [
+            1024,
+            0,
+            1365,
+            227
+          ],
+          "trim_bbox_in_cell": [
+            32,
+            59,
+            305,
+            204
+          ]
+        },
+        {
+          "file": "fly/fly_05.png",
+          "frame": 5,
+          "size": [
+            262,
+            189
+          ],
+          "source_cell": [
+            1365,
+            0,
+            1707,
+            227
+          ],
+          "trim_bbox_in_cell": [
+            15,
+            15,
+            277,
+            204
+          ]
+        },
+        {
+          "file": "fly/fly_06.png",
+          "frame": 6,
+          "size": [
+            259,
+            197
+          ],
+          "source_cell": [
+            1707,
+            0,
+            2048,
+            227
+          ],
+          "trim_bbox_in_cell": [
+            0,
+            5,
+            259,
+            202
+          ]
+        }
+      ]
+    },
+    "damage": {
+      "label": "Recebendo dano",
+      "frames": [
+        {
+          "file": "damage/damage_01.png",
+          "frame": 1,
+          "size": [
+            268,
+            176
+          ],
+          "source_cell": [
+            0,
+            227,
+            341,
+            455
+          ],
+          "trim_bbox_in_cell": [
+            73,
+            17,
+            341,
+            193
+          ]
+        },
+        {
+          "file": "damage/damage_02.png",
+          "frame": 2,
+          "size": [
+            287,
+            225
+          ],
+          "source_cell": [
+            341,
+            227,
+            683,
+            455
+          ],
+          "trim_bbox_in_cell": [
+            43,
+            3,
+            330,
+            228
+          ]
+        },
+        {
+          "file": "damage/damage_03.png",
+          "frame": 3,
+          "size": [
+            270,
+            227
+          ],
+          "source_cell": [
+            683,
+            227,
+            1024,
+            455
+          ],
+          "trim_bbox_in_cell": [
+            37,
+            1,
+            307,
+            228
+          ]
+        },
+        {
+          "file": "damage/damage_04.png",
+          "frame": 4,
+          "size": [
+            320,
+            227
+          ],
+          "source_cell": [
+            1024,
+            227,
+            1365,
+            455
+          ],
+          "trim_bbox_in_cell": [
+            21,
+            1,
+            341,
+            228
+          ]
+        },
+        {
+          "file": "damage/damage_05.png",
+          "frame": 5,
+          "size": [
+            342,
+            167
+          ],
+          "source_cell": [
+            1365,
+            227,
+            1707,
+            455
+          ],
+          "trim_bbox_in_cell": [
+            0,
+            27,
+            342,
+            194
+          ]
+        },
+        {
+          "file": "damage/damage_06.png",
+          "frame": 6,
+          "size": [
+            267,
+            178
+          ],
+          "source_cell": [
+            1707,
+            227,
+            2048,
+            455
+          ],
+          "trim_bbox_in_cell": [
+            0,
+            15,
+            267,
+            193
+          ]
+        }
+      ]
+    },
+    "death": {
+      "label": "Explosao e desaparecimento",
+      "frames": [
+        {
+          "file": "death/death_01.png",
+          "frame": 1,
+          "size": [
+            266,
+            187
+          ],
+          "source_cell": [
+            0,
+            455,
+            341,
+            682
+          ],
+          "trim_bbox_in_cell": [
+            75,
+            4,
+            341,
+            191
+          ]
+        },
+        {
+          "file": "death/death_02.png",
+          "frame": 2,
+          "size": [
+            277,
+            191
+          ],
+          "source_cell": [
+            341,
+            455,
+            683,
+            682
+          ],
+          "trim_bbox_in_cell": [
+            62,
+            0,
+            339,
+            191
+          ]
+        },
+        {
+          "file": "death/death_03.png",
+          "frame": 3,
+          "size": [
+            272,
+            192
+          ],
+          "source_cell": [
+            683,
+            455,
+            1024,
+            682
+          ],
+          "trim_bbox_in_cell": [
+            41,
+            0,
+            313,
+            192
+          ]
+        },
+        {
+          "file": "death/death_04.png",
+          "frame": 4,
+          "size": [
+            280,
+            197
+          ],
+          "source_cell": [
+            1024,
+            455,
+            1365,
+            682
+          ],
+          "trim_bbox_in_cell": [
+            43,
+            0,
+            323,
+            197
+          ]
+        },
+        {
+          "file": "death/death_05.png",
+          "frame": 5,
+          "size": [
+            248,
+            182
+          ],
+          "source_cell": [
+            1365,
+            455,
+            1707,
+            682
+          ],
+          "trim_bbox_in_cell": [
+            19,
+            14,
+            267,
+            196
+          ]
+        },
+        {
+          "file": "death/death_06.png",
+          "frame": 6,
+          "size": [
+            241,
+            185
+          ],
+          "source_cell": [
+            1707,
+            455,
+            2048,
+            682
+          ],
+          "trim_bbox_in_cell": [
+            7,
+            13,
+            248,
+            198
+          ]
+        }
+      ]
+    }
+  },
+  "collision_note": "A caixa PNG acompanha os pixels visiveis do sprite, incluindo asas, brilho e efeitos. Nao use o retangulo inteiro como hitbox. Para colisao de gameplay, use uma hitbox independente centrada no torax e abdomen da cigarra, excluindo asas, brilhos, particulas e efeitos de dano/explosao."
+}

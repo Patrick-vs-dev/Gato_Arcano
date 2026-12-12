@@ -1,0 +1,20 @@
+PROJÉTEIS — GATO ARCANO
+
+PLAYER 1: player_1_dourado (sprites dourados)
+PLAYER 2: player_2_azul (sprites azuis)
+
+Cada pasta contém seis PNGs individuais:
+01 orbe mágico
+02 orbe mágico alternativo
+03 projétil estrela
+04 disparo de energia
+05 explosão de impacto
+06 fragmentos mágicos
+
+Todos os PNGs têm fundo transparente e recorte rente aos pixels visíveis.
+O maior lado foi limitado a 176 px para facilitar o uso no jogo.
+
+IMPORTANTE SOBRE COLISÃO:
+O recorte da imagem delimita a área visual, não necessariamente a hitbox ideal.
+Para projéteis, configure uma hitbox própria (por exemplo, círculo ou retângulo menor),
+sem incluir os brilhos/partículas decorativas.

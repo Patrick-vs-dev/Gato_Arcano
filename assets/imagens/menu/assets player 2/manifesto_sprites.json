@@ -1,0 +1,578 @@
+[
+  {
+    "folder": "idle_flight",
+    "frame": 1,
+    "file": "idle_flight/frame_01.png",
+    "source": "Gato Egípcio Mágico em Voo Animado.png",
+    "source_bbox": [
+      15,
+      192,
+      346,
+      493
+    ],
+    "size": [
+      331,
+      301
+    ]
+  },
+  {
+    "folder": "idle_flight",
+    "frame": 2,
+    "file": "idle_flight/frame_02.png",
+    "source": "Gato Egípcio Mágico em Voo Animado.png",
+    "source_bbox": [
+      361,
+      176,
+      686,
+      478
+    ],
+    "size": [
+      325,
+      302
+    ]
+  },
+  {
+    "folder": "idle_flight",
+    "frame": 3,
+    "file": "idle_flight/frame_03.png",
+    "source": "Gato Egípcio Mágico em Voo Animado.png",
+    "source_bbox": [
+      696,
+      164,
+      1033,
+      446
+    ],
+    "size": [
+      337,
+      282
+    ]
+  },
+  {
+    "folder": "idle_flight",
+    "frame": 4,
+    "file": "idle_flight/frame_04.png",
+    "source": "Gato Egípcio Mágico em Voo Animado.png",
+    "source_bbox": [
+      1015,
+      188,
+      1348,
+      493
+    ],
+    "size": [
+      333,
+      305
+    ]
+  },
+  {
+    "folder": "idle_flight",
+    "frame": 5,
+    "file": "idle_flight/frame_05.png",
+    "source": "Gato Egípcio Mágico em Voo Animado.png",
+    "source_bbox": [
+      1341,
+      208,
+      1669,
+      512
+    ],
+    "size": [
+      328,
+      304
+    ]
+  },
+  {
+    "folder": "idle_flight",
+    "frame": 6,
+    "file": "idle_flight/frame_06.png",
+    "source": "Gato Egípcio Mágico em Voo Animado.png",
+    "source_bbox": [
+      1673,
+      221,
+      2000,
+      525
+    ],
+    "size": [
+      327,
+      304
+    ]
+  },
+  {
+    "folder": "dash",
+    "frame": 1,
+    "file": "dash/frame_01.png",
+    "source": "Gato Mágico em Disparada Pixelada.png",
+    "source_bbox": [
+      12,
+      197,
+      314,
+      482
+    ],
+    "size": [
+      302,
+      285
+    ]
+  },
+  {
+    "folder": "dash",
+    "frame": 2,
+    "file": "dash/frame_02.png",
+    "source": "Gato Mágico em Disparada Pixelada.png",
+    "source_bbox": [
+      324,
+      189,
+      613,
+      468
+    ],
+    "size": [
+      289,
+      279
+    ]
+  },
+  {
+    "folder": "dash",
+    "frame": 3,
+    "file": "dash/frame_03.png",
+    "source": "Gato Mágico em Disparada Pixelada.png",
+    "source_bbox": [
+      611,
+      192,
+      923,
+      465
+    ],
+    "size": [
+      312,
+      273
+    ]
+  },
+  {
+    "folder": "dash",
+    "frame": 4,
+    "file": "dash/frame_04.png",
+    "source": "Gato Mágico em Disparada Pixelada.png",
+    "source_bbox": [
+      917,
+      200,
+      1251,
+      470
+    ],
+    "size": [
+      334,
+      270
+    ]
+  },
+  {
+    "folder": "dash",
+    "frame": 5,
+    "file": "dash/frame_05.png",
+    "source": "Gato Mágico em Disparada Pixelada.png",
+    "source_bbox": [
+      1243,
+      208,
+      1638,
+      463
+    ],
+    "size": [
+      395,
+      255
+    ]
+  },
+  {
+    "folder": "dash",
+    "frame": 6,
+    "file": "dash/frame_06.png",
+    "source": "Gato Mágico em Disparada Pixelada.png",
+    "source_bbox": [
+      1636,
+      222,
+      2043,
+      461
+    ],
+    "size": [
+      407,
+      239
+    ]
+  },
+  {
+    "folder": "turning",
+    "frame": 1,
+    "file": "turning/frame_01.png",
+    "source": "Gato Mágico Negro em Movimento.png",
+    "source_bbox": [
+      21,
+      227,
+      447,
+      463
+    ],
+    "size": [
+      426,
+      236
+    ]
+  },
+  {
+    "folder": "turning",
+    "frame": 2,
+    "file": "turning/frame_02.png",
+    "source": "Gato Mágico Negro em Movimento.png",
+    "source_bbox": [
+      482,
+      206,
+      750,
+      473
+    ],
+    "size": [
+      268,
+      267
+    ]
+  },
+  {
+    "folder": "turning",
+    "frame": 3,
+    "file": "turning/frame_03.png",
+    "source": "Gato Mágico Negro em Movimento.png",
+    "source_bbox": [
+      775,
+      194,
+      1040,
+      475
+    ],
+    "size": [
+      265,
+      281
+    ]
+  },
+  {
+    "folder": "turning",
+    "frame": 4,
+    "file": "turning/frame_04.png",
+    "source": "Gato Mágico Negro em Movimento.png",
+    "source_bbox": [
+      1108,
+      191,
+      1368,
+      477
+    ],
+    "size": [
+      260,
+      286
+    ]
+  },
+  {
+    "folder": "turning",
+    "frame": 5,
+    "file": "turning/frame_05.png",
+    "source": "Gato Mágico Negro em Movimento.png",
+    "source_bbox": [
+      1401,
+      209,
+      1685,
+      463
+    ],
+    "size": [
+      284,
+      254
+    ]
+  },
+  {
+    "folder": "turning",
+    "frame": 6,
+    "file": "turning/frame_06.png",
+    "source": "Gato Mágico Negro em Movimento.png",
+    "source_bbox": [
+      1712,
+      206,
+      2020,
+      472
+    ],
+    "size": [
+      308,
+      266
+    ]
+  },
+  {
+    "folder": "stopping",
+    "frame": 1,
+    "file": "stopping/frame_01.png",
+    "source": "Sprite de Gato Místico em parada.png",
+    "source_bbox": [
+      1,
+      224,
+      401,
+      462
+    ],
+    "size": [
+      400,
+      238
+    ]
+  },
+  {
+    "folder": "stopping",
+    "frame": 2,
+    "file": "stopping/frame_02.png",
+    "source": "Sprite de Gato Místico em parada.png",
+    "source_bbox": [
+      415,
+      216,
+      753,
+      475
+    ],
+    "size": [
+      338,
+      259
+    ]
+  },
+  {
+    "folder": "stopping",
+    "frame": 3,
+    "file": "stopping/frame_03.png",
+    "source": "Sprite de Gato Místico em parada.png",
+    "source_bbox": [
+      762,
+      199,
+      1106,
+      464
+    ],
+    "size": [
+      344,
+      265
+    ]
+  },
+  {
+    "folder": "stopping",
+    "frame": 4,
+    "file": "stopping/frame_04.png",
+    "source": "Sprite de Gato Místico em parada.png",
+    "source_bbox": [
+      1101,
+      198,
+      1425,
+      473
+    ],
+    "size": [
+      324,
+      275
+    ]
+  },
+  {
+    "folder": "stopping",
+    "frame": 5,
+    "file": "stopping/frame_05.png",
+    "source": "Sprite de Gato Místico em parada.png",
+    "source_bbox": [
+      1435,
+      205,
+      1725,
+      475
+    ],
+    "size": [
+      290,
+      270
+    ]
+  },
+  {
+    "folder": "stopping",
+    "frame": 6,
+    "file": "stopping/frame_06.png",
+    "source": "Sprite de Gato Místico em parada.png",
+    "source_bbox": [
+      1736,
+      205,
+      2037,
+      492
+    ],
+    "size": [
+      301,
+      287
+    ]
+  },
+  {
+    "folder": "damage",
+    "frame": 1,
+    "file": "damage/frame_01.png",
+    "source": "Sprite Sheet do Gato Arcano Negro(1).png",
+    "source_bbox": [
+      43,
+      69,
+      333,
+      328
+    ],
+    "size": [
+      290,
+      259
+    ]
+  },
+  {
+    "folder": "damage",
+    "frame": 2,
+    "file": "damage/frame_02.png",
+    "source": "Sprite Sheet do Gato Arcano Negro(1).png",
+    "source_bbox": [
+      371,
+      62,
+      695,
+      322
+    ],
+    "size": [
+      324,
+      260
+    ]
+  },
+  {
+    "folder": "damage",
+    "frame": 3,
+    "file": "damage/frame_03.png",
+    "source": "Sprite Sheet do Gato Arcano Negro(1).png",
+    "source_bbox": [
+      687,
+      62,
+      1046,
+      326
+    ],
+    "size": [
+      359,
+      264
+    ]
+  },
+  {
+    "folder": "damage",
+    "frame": 4,
+    "file": "damage/frame_04.png",
+    "source": "Sprite Sheet do Gato Arcano Negro(1).png",
+    "source_bbox": [
+      1032,
+      64,
+      1349,
+      327
+    ],
+    "size": [
+      317,
+      263
+    ]
+  },
+  {
+    "folder": "damage",
+    "frame": 5,
+    "file": "damage/frame_05.png",
+    "source": "Sprite Sheet do Gato Arcano Negro(1).png",
+    "source_bbox": [
+      1368,
+      76,
+      1656,
+      321
+    ],
+    "size": [
+      288,
+      245
+    ]
+  },
+  {
+    "folder": "damage",
+    "frame": 6,
+    "file": "damage/frame_06.png",
+    "source": "Sprite Sheet do Gato Arcano Negro(1).png",
+    "source_bbox": [
+      1719,
+      76,
+      2009,
+      328
+    ],
+    "size": [
+      290,
+      252
+    ]
+  },
+  {
+    "folder": "death",
+    "frame": 1,
+    "file": "death/frame_01.png",
+    "source": "Sprite Sheet do Gato Arcano Negro(1).png",
+    "source_bbox": [
+      42,
+      414,
+      304,
+      649
+    ],
+    "size": [
+      262,
+      235
+    ]
+  },
+  {
+    "folder": "death",
+    "frame": 2,
+    "file": "death/frame_02.png",
+    "source": "Sprite Sheet do Gato Arcano Negro(1).png",
+    "source_bbox": [
+      362,
+      419,
+      616,
+      654
+    ],
+    "size": [
+      254,
+      235
+    ]
+  },
+  {
+    "folder": "death",
+    "frame": 3,
+    "file": "death/frame_03.png",
+    "source": "Sprite Sheet do Gato Arcano Negro(1).png",
+    "source_bbox": [
+      666,
+      443,
+      938,
+      651
+    ],
+    "size": [
+      272,
+      208
+    ]
+  },
+  {
+    "folder": "death",
+    "frame": 4,
+    "file": "death/frame_04.png",
+    "source": "Sprite Sheet do Gato Arcano Negro(1).png",
+    "source_bbox": [
+      995,
+      436,
+      1311,
+      647
+    ],
+    "size": [
+      316,
+      211
+    ]
+  },
+  {
+    "folder": "death",
+    "frame": 5,
+    "file": "death/frame_05.png",
+    "source": "Sprite Sheet do Gato Arcano Negro(1).png",
+    "source_bbox": [
+      1361,
+      438,
+      1682,
+      647
+    ],
+    "size": [
+      321,
+      209
+    ]
+  },
+  {
+    "folder": "death",
+    "frame": 6,
+    "file": "death/frame_06.png",
+    "source": "Sprite Sheet do Gato Arcano Negro(1).png",
+    "source_bbox": [
+      1710,
+      407,
+      2018,
+      650
+    ],
+    "size": [
+      308,
+      243
+    ]
+  }
+]

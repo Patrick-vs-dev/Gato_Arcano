@@ -1,0 +1,18 @@
+CIGARRA ROXA — ASSETS ORGANIZADOS
+
+Estrutura:
+- fly/     : 6 quadros de voo normal (linha superior da imagem original)
+- damage/  : 6 quadros da sequência de dano (linha do meio)
+- death/   : 6 quadros de explosão/desaparecimento (linha inferior)
+
+Cada PNG foi recortado individualmente a partir de uma grade de 6 colunas x 3 linhas.
+As bordas foram ajustadas aos pixels visíveis, mantendo uma pequena margem transparente
+para evitar cortes na borda suavizada do desenho.
+
+IMPORTANTE SOBRE COLISAO:
+O recorte do PNG delimita a arte visível, não a hitbox de gameplay.
+Não use o retângulo inteiro como área de colisão: asas, brilho, partículas e efeitos
+de dano/explosão não devem aumentar a área de contato.
+Crie uma hitbox independente e menor, centrada no tórax/abdômen da cigarra.
+
+O arquivo manifest.json registra dimensões e coordenadas dos recortes.

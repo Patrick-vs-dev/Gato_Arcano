@@ -1,0 +1,21 @@
+GATO ARCANO — ASSETS DE CENÁRIO
+
+PASTAS:
+- nuvens/: 18 PNGs individuais (grade original de 6 colunas x 3 linhas).
+- ilhas/: 12 PNGs individuais (grade original de 4 colunas x 3 linhas).
+
+TRANSPARÊNCIA:
+- Nuvens: transparência original preservada.
+- Ilhas: fundo branco removido, mantendo o desenho e as bordas suavizadas.
+
+ESCALA:
+- Nuvens: limite de 300 x 150 px.
+- Ilhas: limite de 270 x 245 px, pensadas para uma viewport de referência de 1280 x 720.
+- Proporções originais preservadas; nem todas as imagens terão o tamanho máximo.
+
+SUGESTÃO DE PASTAS NO PROJETO:
+assets/imagens/backgrounds/fase_01/nuvens/
+assets/imagens/backgrounds/fase_01/ilhas/
+
+Observação: os tamanhos são uma escala inicial. No jogo, a posição e a escala
+podem ser ajustadas conforme a composição e o movimento do cenário.

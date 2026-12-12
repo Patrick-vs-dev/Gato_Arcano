@@ -1,0 +1,11 @@
+GATO ARCANO — UI DE CONTROLES
+
+Pastas:
+- controles/: play, pause, quatro estados de volume, configurações e fechar.
+- painel_pausado/: painel visual PAUSADO.
+- botoes_menu/: continuar, reiniciar e menu principal.
+- icones/: patinha, estrela, cristal e símbolo mágico.
+
+A barra horizontal de progresso/carregamento não foi incluída.
+Todos os arquivos são PNG com fundo transparente e recorte justo ao conteúdo.
+Os tamanhos foram reduzidos para uso na HUD/menu; ajuste a escala conforme a resolução da janela.

@@ -1,0 +1,289 @@
+{
+  "project": "Gato Arcano",
+  "purpose": "Cenario da fase 01",
+  "reference_viewport": [
+    1280,
+    720
+  ],
+  "clouds": [
+    {
+      "file": "nuvens/nuvem_1_01.png",
+      "source_row": 1,
+      "frame": 1,
+      "size": [
+        224,
+        52
+      ]
+    },
+    {
+      "file": "nuvens/nuvem_1_02.png",
+      "source_row": 1,
+      "frame": 2,
+      "size": [
+        206,
+        59
+      ]
+    },
+    {
+      "file": "nuvens/nuvem_1_03.png",
+      "source_row": 1,
+      "frame": 3,
+      "size": [
+        189,
+        46
+      ]
+    },
+    {
+      "file": "nuvens/nuvem_1_04.png",
+      "source_row": 1,
+      "frame": 4,
+      "size": [
+        239,
+        58
+      ]
+    },
+    {
+      "file": "nuvens/nuvem_1_05.png",
+      "source_row": 1,
+      "frame": 5,
+      "size": [
+        201,
+        49
+      ]
+    },
+    {
+      "file": "nuvens/nuvem_1_06.png",
+      "source_row": 1,
+      "frame": 6,
+      "size": [
+        223,
+        59
+      ]
+    },
+    {
+      "file": "nuvens/nuvem_2_01.png",
+      "source_row": 2,
+      "frame": 1,
+      "size": [
+        269,
+        86
+      ]
+    },
+    {
+      "file": "nuvens/nuvem_2_02.png",
+      "source_row": 2,
+      "frame": 2,
+      "size": [
+        264,
+        101
+      ]
+    },
+    {
+      "file": "nuvens/nuvem_2_03.png",
+      "source_row": 2,
+      "frame": 3,
+      "size": [
+        265,
+        96
+      ]
+    },
+    {
+      "file": "nuvens/nuvem_2_04.png",
+      "source_row": 2,
+      "frame": 4,
+      "size": [
+        259,
+        110
+      ]
+    },
+    {
+      "file": "nuvens/nuvem_2_05.png",
+      "source_row": 2,
+      "frame": 5,
+      "size": [
+        210,
+        150
+      ]
+    },
+    {
+      "file": "nuvens/nuvem_2_06.png",
+      "source_row": 2,
+      "frame": 6,
+      "size": [
+        289,
+        115
+      ]
+    },
+    {
+      "file": "nuvens/nuvem_3_01.png",
+      "source_row": 3,
+      "frame": 1,
+      "size": [
+        288,
+        150
+      ]
+    },
+    {
+      "file": "nuvens/nuvem_3_02.png",
+      "source_row": 3,
+      "frame": 2,
+      "size": [
+        287,
+        150
+      ]
+    },
+    {
+      "file": "nuvens/nuvem_3_03.png",
+      "source_row": 3,
+      "frame": 3,
+      "size": [
+        300,
+        131
+      ]
+    },
+    {
+      "file": "nuvens/nuvem_3_04.png",
+      "source_row": 3,
+      "frame": 4,
+      "size": [
+        277,
+        150
+      ]
+    },
+    {
+      "file": "nuvens/nuvem_3_05.png",
+      "source_row": 3,
+      "frame": 5,
+      "size": [
+        266,
+        150
+      ]
+    },
+    {
+      "file": "nuvens/nuvem_3_06.png",
+      "source_row": 3,
+      "frame": 6,
+      "size": [
+        300,
+        144
+      ]
+    }
+  ],
+  "floating_islands": [
+    {
+      "file": "ilhas/ilha_1_01.png",
+      "grid_row": 1,
+      "grid_column": 1,
+      "size": [
+        235,
+        245
+      ]
+    },
+    {
+      "file": "ilhas/ilha_1_02.png",
+      "grid_row": 1,
+      "grid_column": 2,
+      "size": [
+        264,
+        245
+      ]
+    },
+    {
+      "file": "ilhas/ilha_1_03.png",
+      "grid_row": 1,
+      "grid_column": 3,
+      "size": [
+        202,
+        245
+      ]
+    },
+    {
+      "file": "ilhas/ilha_1_04.png",
+      "grid_row": 1,
+      "grid_column": 4,
+      "size": [
+        249,
+        245
+      ]
+    },
+    {
+      "file": "ilhas/ilha_2_01.png",
+      "grid_row": 2,
+      "grid_column": 1,
+      "size": [
+        213,
+        245
+      ]
+    },
+    {
+      "file": "ilhas/ilha_2_02.png",
+      "grid_row": 2,
+      "grid_column": 2,
+      "size": [
+        194,
+        245
+      ]
+    },
+    {
+      "file": "ilhas/ilha_2_03.png",
+      "grid_row": 2,
+      "grid_column": 3,
+      "size": [
+        217,
+        245
+      ]
+    },
+    {
+      "file": "ilhas/ilha_2_04.png",
+      "grid_row": 2,
+      "grid_column": 4,
+      "size": [
+        236,
+        245
+      ]
+    },
+    {
+      "file": "ilhas/ilha_3_01.png",
+      "grid_row": 3,
+      "grid_column": 1,
+      "size": [
+        236,
+        156
+      ]
+    },
+    {
+      "file": "ilhas/ilha_3_02.png",
+      "grid_row": 3,
+      "grid_column": 2,
+      "size": [
+        246,
+        175
+      ]
+    },
+    {
+      "file": "ilhas/ilha_3_03.png",
+      "grid_row": 3,
+      "grid_column": 3,
+      "size": [
+        230,
+        207
+      ]
+    },
+    {
+      "file": "ilhas/ilha_3_04.png",
+      "grid_row": 3,
+      "grid_column": 4,
+      "size": [
+        184,
+        162
+      ]
+    }
+  ],
+  "notes": [
+    "Nuvens mantêm a transparência original e foram recortadas individualmente.",
+    "Ilhas tiveram o fundo branco removido por máscara de conectividade.",
+    "Ilhas foram limitadas a 270x245 px para não dominarem a tela de 1280x720.",
+    "Os tamanhos são máximos; cada sprite preserva sua proporção original.",
+    "A posição e escala finais devem ser ajustadas no código conforme a composição da fase."
+  ]
+}

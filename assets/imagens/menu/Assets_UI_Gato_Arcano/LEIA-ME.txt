@@ -1,0 +1,14 @@
+GATO ARCANO — INTERFACE DA FASE
+
+CONTADOR DE PONTOS
+- contador_pontos/moldura_contador.png: moldura vazia, sem números.
+- contador_pontos/numeros/numero_0.png até numero_9.png: dígitos separados.
+- Moldura dimensionada para referência de 420 x 190 px em viewport 1280 x 720.
+- Dígitos compactos (máximo 30 x 42 px), permitindo exibir ao menos seis dígitos.
+
+VIDAS
+- vidas/vidas_1.png até vidas_4.png: quatro variações separadas.
+- Cada imagem limitada a 300 x 150 px, preservando proporção.
+
+Todos os arquivos são PNG com transparência.
+Ajuste a escala no Pygame conforme a resolução final e a posição escolhida na HUD.
