@@ -1,6 +1,6 @@
 from pathlib import Path
-import random
 import math
+import random
 
 import pygame
 
@@ -9,470 +9,546 @@ from ui.hud import GameHUD
 
 LOGICAL_WIDTH = 1280
 LOGICAL_HEIGHT = 720
+WIN_SCORE = 25000
+
+
+def load_animation(folder: Path, prefix: str, height: int) -> list[pygame.Surface]:
+    if not folder.is_dir():
+        return []
+    paths = sorted(folder.glob(f"{prefix}*.png"))
+    frames = []
+    for path in paths:
+        image = pygame.image.load(str(path)).convert_alpha()
+        scale = height / max(1, image.get_height())
+        size = (max(1, round(image.get_width() * scale)), height)
+        frames.append(pygame.transform.smoothscale(image, size))
+    return frames
 
 
 class AnimatedPlayer:
-    """Personagem controlável com animação e hitbox independente do sprite."""
+    """Jogador com estados de voo, movimento, parada, curva, dano e morte."""
 
-    def __init__(
-        self,
-        asset_root: Path,
-        player_folder: str,
-        idle_folder: str,
-        moving_folder: str,
-        position: tuple[int, int],
-        controls: dict[str, int],
-        moving_prefix: str | None = None,
-        target_height: int = 112,
-    ):
-        self.asset_root = asset_root
-        self.player_folder = player_folder
+    def __init__(self, asset_root, player_folder, position, controls,
+                 shoot_key, player_index):
+        self.asset_path = asset_root / player_folder
         self.controls = controls
+        self.shoot_key = shoot_key
+        self.player_index = player_index
         self.lives = 3
         self.speed = 285.0
-        self.animation_interval = 0.12
-        self.animation_timer = 0.0
-        self.frame_index = 0
-        self.facing_right = True
-
-        player_path = asset_root / player_folder
-        self.idle_frames = self._load_frames(
-            player_path / idle_folder,
-            prefix="idle_flight_" if player_folder == "assets player 1" else "frame_",
-            target_height=target_height,
-        )
-        self.moving_frames = self._load_frames(
-            player_path / moving_folder,
-            prefix=moving_prefix,
-            target_height=target_height,
-        )
-
-        if not self.idle_frames:
-            raise FileNotFoundError(
-                f"Nenhum frame de voo parado encontrado em {player_path / idle_folder}"
-            )
-        if not self.moving_frames:
-            # Se a animação de movimento ainda não estiver disponível,
-            # o personagem continua jogável usando os frames de voo parado.
-            self.moving_frames = self.idle_frames
-
-        self.image = self.idle_frames[0]
         self.position = pygame.Vector2(position)
+        self.facing_right = True
+        self.frame_index = 0
+        self.animation_timer = 0.0
+        self.state = "idle"
+        self.state_timer = 0.0
+        self.invulnerable_timer = 0.0
+        self.shoot_cooldown = 0.0
+        self.alive = True
+        self.was_moving = False
+
+        if player_index == 0:
+            folders = {
+                "idle": ("idle_flight", "idle_flight_"),
+                "move": ("movement", "movement_"),
+                "stop": ("stopping", "stopping_"),
+                "turn": ("turning", "turning_"),
+                "damage": ("damage", "damage_"),
+                "death": ("death", "death_"),
+            }
+        else:
+            folders = {
+                "idle": ("idle_flight", "frame_"),
+                "move": ("dash", "frame_"),
+                "stop": ("stopping", "frame_"),
+                "turn": ("turning", "frame_"),
+                "damage": ("damage", "frame_"),
+                "death": ("death", "frame_"),
+            }
+
+        self.animations = {
+            key: load_animation(self.asset_path / folder, prefix, 112)
+            for key, (folder, prefix) in folders.items()
+        }
+        for key in ("idle", "move", "stop", "turn", "damage", "death"):
+            if not self.animations[key]:
+                raise FileNotFoundError(
+                    f"Animação '{key}' não encontrada em {self.asset_path}"
+                )
+
+        self.image = self.animations["idle"][0]
         self.rect = self.image.get_rect(center=(round(self.position.x), round(self.position.y)))
         self.hitbox = pygame.Rect(0, 0, 1, 1)
         self._update_hitbox()
 
-    @staticmethod
-    def _load_frames(
-        folder: Path,
-        prefix: str | None,
-        target_height: int,
-    ) -> list[pygame.Surface]:
-        if not folder.is_dir():
-            return []
+    def _frames(self):
+        return self.animations[self.state]
 
-        paths = sorted(folder.glob("*.png"))
-        if prefix:
-            paths = [path for path in paths if path.name.startswith(prefix)]
+    def _set_state(self, state, reset=True):
+        if state != self.state or reset:
+            self.state = state
+            self.frame_index = 0
+            self.animation_timer = 0.0
+            self.state_timer = 0.0
 
-        frames = []
-        for path in paths:
-            image = pygame.image.load(str(path)).convert_alpha()
-            original_width, original_height = image.get_size()
+    def _update_hitbox(self):
+        self.hitbox.size = (max(22, int(self.rect.width * .48)),
+                            max(20, int(self.rect.height * .42)))
+        self.hitbox.center = (self.rect.centerx,
+                              self.rect.centery + int(self.rect.height * .10))
 
-            if original_height <= 0:
-                continue
+    def update(self, dt, bounds):
+        self.invulnerable_timer = max(0.0, self.invulnerable_timer - dt)
+        self.shoot_cooldown = max(0.0, self.shoot_cooldown - dt)
 
-            scale = target_height / original_height
-            new_size = (
-                max(1, round(original_width * scale)),
-                max(1, round(original_height * scale)),
-            )
-            frames.append(pygame.transform.smoothscale(image, new_size))
+        if not self.alive:
+            self._animate(dt, loop=False)
+            return
 
-        return frames
-
-    def _update_hitbox(self) -> None:
-        # A hitbox considera o corpo central do gato e não o brilho/capa.
-        width = max(24, round(self.rect.width * 0.52))
-        height = max(20, round(self.rect.height * 0.43))
-        self.hitbox.size = (width, height)
-        self.hitbox.center = (
-            self.rect.centerx,
-            self.rect.centery + round(self.rect.height * 0.12),
-        )
-
-    def update(self, dt: float, bounds: pygame.Rect) -> None:
         keys = pygame.key.get_pressed()
-        direction = pygame.Vector2(0, 0)
-
-        if keys[self.controls["left"]]:
-            direction.x -= 1
-        if keys[self.controls["right"]]:
-            direction.x += 1
-        if keys[self.controls["up"]]:
-            direction.y -= 1
-        if keys[self.controls["down"]]:
-            direction.y += 1
-
+        direction = pygame.Vector2(
+            int(bool(keys[self.controls["right"]])) - int(bool(keys[self.controls["left"]])),
+            int(bool(keys[self.controls["down"]])) - int(bool(keys[self.controls["up"]])),
+        )
         moving = direction.length_squared() > 0
+
+        if self.state in ("damage", "death"):
+            self._animate(dt, loop=False)
+            if self.state == "damage" and self.state_timer >= .55:
+                self._set_state("idle")
+            return
 
         if moving:
             direction = direction.normalize()
+            old_facing = self.facing_right
             self.position += direction * self.speed * dt
-            self.facing_right = direction.x >= 0 if direction.x != 0 else self.facing_right
+            if direction.x != 0:
+                self.facing_right = direction.x > 0
 
-        half_w = self.rect.width / 2
-        half_h = self.rect.height / 2
+            if direction.x != 0 and old_facing != self.facing_right:
+                self._set_state("turn")
+            elif self.state == "turn" and self.frame_index < len(self._frames()) - 1:
+                pass
+            else:
+                self._set_state("move")
+        else:
+            if self.was_moving and self.state != "stop":
+                self._set_state("stop")
+            elif self.state == "stop" and self.frame_index < len(self._frames()) - 1:
+                pass
+            else:
+                self._set_state("idle")
+
+        half_w, half_h = self.rect.width / 2, self.rect.height / 2
         self.position.x = max(bounds.left + half_w, min(bounds.right - half_w, self.position.x))
         self.position.y = max(bounds.top + half_h, min(bounds.bottom - half_h, self.position.y))
+        self.was_moving = moving
+        self._animate(dt, loop=self.state in ("idle", "move"))
 
+    def _animate(self, dt, loop=True):
+        frames = self._frames()
+        self.state_timer += dt
         self.animation_timer += dt
-        frames = self.moving_frames if moving else self.idle_frames
-
-        if self.animation_timer >= self.animation_interval:
-            elapsed_frames = int(self.animation_timer / self.animation_interval)
-            self.frame_index = (self.frame_index + elapsed_frames) % len(frames)
-            self.animation_timer %= self.animation_interval
-
-        self.image = frames[self.frame_index % len(frames)]
-
+        interval = .10 if self.state in ("damage", "death") else .12
+        while self.animation_timer >= interval:
+            self.animation_timer -= interval
+            if self.frame_index < len(frames) - 1:
+                self.frame_index += 1
+            elif loop:
+                self.frame_index = 0
+        self.image = frames[self.frame_index]
         if not self.facing_right:
             self.image = pygame.transform.flip(self.image, True, False)
-
         self.rect = self.image.get_rect(
             center=(round(self.position.x), round(self.position.y))
         )
         self._update_hitbox()
 
-    def draw(self, surface: pygame.Surface) -> None:
+    def take_damage(self):
+        if not self.alive or self.invulnerable_timer > 0:
+            return False
+        self.lives = max(0, self.lives - 1)
+        self.invulnerable_timer = 1.25
+        if self.lives == 0:
+            self.alive = False
+            self._set_state("death")
+        else:
+            self._set_state("damage")
+        return True
+
+    def can_shoot(self):
+        if not self.alive or self.state in ("damage", "death"):
+            return False
+        if self.shoot_cooldown > 0:
+            return False
+        keys = pygame.key.get_pressed()
+        if keys[self.shoot_key]:
+            self.shoot_cooldown = .32
+            return True
+        return False
+
+    def draw(self, surface):
+        # Pisca durante a invulnerabilidade, sem esconder a animação de dano.
+        if self.invulnerable_timer > 0 and self.state != "damage":
+            if int(self.invulnerable_timer * 12) % 2 == 0:
+                return
         surface.blit(self.image, self.rect)
 
 
-class ScrollingSprite:
-    """Sprite decorativo que atravessa a tela e reaparece pela direita."""
-
-    def __init__(
-        self,
-        image: pygame.Surface,
-        x: float,
-        y: float,
-        speed: float,
-        max_width: int | None = None,
-        max_height: int | None = None,
-    ):
+class Projectile:
+    def __init__(self, image, position, velocity=-520):
         self.image = image
-        if max_width and max_height:
-            self.image = self._fit(image, (max_width, max_height))
-
-        self.x = float(x)
-        self.y = float(y)
-        self.speed = float(speed)
-        self.rect = self.image.get_rect(topleft=(round(self.x), round(self.y)))
-
-    @staticmethod
-    def _fit(
-        image: pygame.Surface,
-        max_size: tuple[int, int],
-    ) -> pygame.Surface:
-        width, height = image.get_size()
-        max_width, max_height = max_size
-        scale = min(max_width / width, max_height / height, 1.0)
-        return pygame.transform.smoothscale(
-            image,
-            (max(1, round(width * scale)), max(1, round(height * scale))),
-        )
-
-    def update(self, dt: float, screen_width: int) -> None:
-        self.x -= self.speed * dt
-        if self.x + self.rect.width < 0:
-            self.x = screen_width + self.rect.width
-        self.rect.topleft = (round(self.x), round(self.y))
-
-    def draw(self, surface: pygame.Surface) -> None:
-        surface.blit(self.image, self.rect)
-
-
-class PawCollectible:
-    """Patinha coletável que aparece em posições aleatórias da fase."""
-
-    def __init__(self, image: pygame.Surface, position: tuple[int, int]):
-        self.image = image
-        self.base_y = float(position[1])
-        self.x = float(position[0])
+        self.position = pygame.Vector2(position)
+        self.velocity = velocity
         self.rect = image.get_rect(center=position)
-        self.age = 0.0
-        self.duration = 12.0
+        self.alive = True
 
-    def update(self, dt: float) -> None:
-        self.age += dt
-        bob = math.sin(self.age * 4.0) * 7.0
-        self.rect.center = (round(self.x), round(self.base_y + bob))
+    def update(self, dt):
+        self.position.y += self.velocity * dt
+        self.rect.center = (round(self.position.x), round(self.position.y))
+        if self.rect.bottom < 0 or self.rect.top > LOGICAL_HEIGHT:
+            self.alive = False
 
-    def draw(self, surface: pygame.Surface) -> None:
+    def draw(self, surface):
+        surface.blit(self.image, self.rect)
+
+
+class Cicada:
+    """Cigarra com animações de voo, dano e morte."""
+
+    def __init__(self, asset_path, x, y, speed, target_height=82):
+        self.animations = {
+            "fly": load_animation(asset_path / "fly", "fly_", target_height),
+            "damage": load_animation(asset_path / "damage", "damage_", target_height),
+            "death": load_animation(asset_path / "death", "death_", target_height),
+        }
+        if not all(self.animations.values()):
+            raise FileNotFoundError(f"Animações incompletas para inimigo: {asset_path}")
+        self.state = "fly"
+        self.frames_index = 0
+        self.frame_timer = 0.0
+        self.state_timer = 0.0
+        self.position = pygame.Vector2(x, y)
+        self.speed = speed
+        self.horizontal_speed = random.uniform(-35, 35)
+        self.image = self.animations["fly"][0]
+        self.rect = self.image.get_rect(center=(x, y))
+        self.hitbox = self.rect.inflate(-int(self.rect.width * .35),
+                                        -int(self.rect.height * .35))
+        self.alive = True
+        self.dead_animation_done = False
+
+    def hit(self):
+        if self.state != "fly":
+            return False
+        self.state = "damage"
+        self.frames_index = 0
+        self.frame_timer = 0.0
+        self.state_timer = 0.0
+        return True
+
+    def update(self, dt):
+        self.state_timer += dt
+        self.frame_timer += dt
+        frames = self.animations[self.state]
+        interval = .10
+
+        if self.state == "fly":
+            self.position.y += self.speed * dt
+            self.position.x += self.horizontal_speed * dt
+            if self.position.x < 35 or self.position.x > LOGICAL_WIDTH - 35:
+                self.horizontal_speed *= -1
+        elif self.state == "damage" and self.state_timer >= .18:
+            self.state = "death"
+            self.frames_index = 0
+            self.frame_timer = 0.0
+            self.state_timer = 0.0
+        elif self.state == "death" and self.frames_index == len(frames) - 1:
+            if self.state_timer >= .12:
+                self.alive = False
+
+        if self.frame_timer >= interval:
+            self.frame_timer %= interval
+            if self.frames_index < len(frames) - 1:
+                self.frames_index += 1
+            elif self.state == "fly":
+                self.frames_index = 0
+
+        frames = self.animations[self.state]
+        self.image = frames[min(self.frames_index, len(frames) - 1)]
+        self.rect = self.image.get_rect(
+            center=(round(self.position.x), round(self.position.y))
+        )
+        self.hitbox = self.rect.inflate(-int(self.rect.width * .35),
+                                        -int(self.rect.height * .35))
+
+    def draw(self, surface):
         surface.blit(self.image, self.rect)
 
 
 class Level1:
-    """Primeira fase: cenário mágico com suporte a um ou dois jogadores."""
+    """Fase de combate solo/duo com dificuldade progressiva e condição de vitória."""
 
-    def __init__(self, screen: pygame.Surface, mode: str = "solo"):
+    def __init__(self, screen, mode="solo"):
         if mode not in {"solo", "duo"}:
-            raise ValueError("O modo da fase deve ser 'solo' ou 'duo'.")
-
+            raise ValueError("O modo deve ser 'solo' ou 'duo'.")
         self.screen = screen
         self.width, self.height = screen.get_size()
         self.mode = mode
         self.mouse_position = (0, 0)
-
         project_root = Path(__file__).resolve().parents[1]
         self.menu_assets = project_root / "assets" / "imagens" / "menu"
-        self.scenery_assets = (
-            self.menu_assets / "Assets_Cenario_Gato_Arcano"
-        )
+        self.scenery_assets = self.menu_assets / "Assets_Cenario_Gato_Arcano"
+        self.background = self._load_background(self.menu_assets / "background fase.png")
+        self.clouds = self._create_scrolling("nuvens", [
+            (120, 105, 13, 220, 110), (520, 205, 18, 250, 125),
+            (930, 95, 15, 230, 115), (1380, 290, 20, 260, 130),
+            (1780, 150, 12, 220, 110)])
+        self.islands = self._create_scrolling("ilhas", [
+            (260, 455, 12, 175, 175), (850, 525, 16, 185, 185),
+            (1450, 420, 10, 165, 165)])
 
-        self.background = self._load_background(
-            self.menu_assets / "background fase.png"
-        )
-
-        self.clouds = self._create_clouds()
-        self.islands = self._create_islands()
         self.players = self._create_players()
+        self.hud = GameHUD(self.screen, self.menu_assets, self.mode)
         self.score = 0
-        self.pickup_points = 100
-        self.pickup_image = self._load_ui_image(
-            "Assets_UI_Controles_Gato_Arcano/icones/patinha.png",
-            (48, 42),
-        )
+        self.elapsed = 0.0
+        self.spawn_timer = 1.5
+        self.enemies = []
+        self.projectiles = []
         self.collectible = None
-        self.collectible_spawn_timer = random.uniform(7.0, 11.0)
-        self.hud = GameHUD(
-            self.screen,
-            self.menu_assets,
-            self.mode,
-        )
+        self.collectible_spawn_timer = random.uniform(8, 13)
+        self.pickup_points = 100
+        self.pickup_image = self._load_scaled(
+            self.menu_assets / "Assets_UI_Controles_Gato_Arcano" / "icones" / "patinha.png",
+            (38, 34))
+        self.projectile_images = self._load_projectiles()
+        self.enemy_asset_path = self.menu_assets / "assets enemy"
+        self.font = pygame.font.Font(None, 42)
+        self.end_state = None
+        self.end_timer = 0.0
+        self.enemy_base_score = 250
 
-        self.font = pygame.font.Font(None, 30)
-        self.title_font = pygame.font.Font(None, 38)
-
-    def _load_background(self, path: Path) -> pygame.Surface:
+    def _load_background(self, path):
         if not path.is_file():
-            raise FileNotFoundError(f"Background da fase não encontrado: {path}")
-
+            raise FileNotFoundError(f"Background não encontrado: {path}")
         image = pygame.image.load(str(path)).convert()
-        source_width, source_height = image.get_size()
+        scale = max(self.width / image.get_width(), self.height / image.get_height())
+        size = (round(image.get_width() * scale), round(image.get_height() * scale))
+        image = pygame.transform.smoothscale(image, size)
+        x = (size[0] - self.width) // 2
+        y = (size[1] - self.height) // 2
+        return image.subsurface(pygame.Rect(x, y, self.width, self.height)).copy()
 
-        # Preenche a tela mantendo a proporção; corta apenas as laterais excedentes.
-        scale = max(self.width / source_width, self.height / source_height)
-        new_size = (
-            round(source_width * scale),
-            round(source_height * scale),
-        )
-        image = pygame.transform.smoothscale(image, new_size)
-
-        crop_x = (new_size[0] - self.width) // 2
-        crop_y = (new_size[1] - self.height) // 2
-        return image.subsurface(
-            pygame.Rect(crop_x, crop_y, self.width, self.height)
-        ).copy()
-
-    def _load_image(self, relative_path: str) -> pygame.Surface:
-        path = self.scenery_assets / relative_path
+    def _load_scaled(self, path, size):
         if not path.is_file():
-            raise FileNotFoundError(f"Asset de cenário não encontrado: {path}")
-        return pygame.image.load(str(path)).convert_alpha()
+            raise FileNotFoundError(f"Asset não encontrado: {path}")
+        return pygame.transform.smoothscale(
+            pygame.image.load(str(path)).convert_alpha(), size)
 
-    def _load_ui_image(
-        self,
-        relative_path: str,
-        size: tuple[int, int],
-    ) -> pygame.Surface:
-        path = self.menu_assets / relative_path
-        if not path.is_file():
-            raise FileNotFoundError(f"Asset de interface não encontrado: {path}")
-        image = pygame.image.load(str(path)).convert_alpha()
-        return pygame.transform.smoothscale(image, size)
-
-    def _create_clouds(self) -> list[ScrollingSprite]:
-        cloud_dir = self.scenery_assets / "nuvens"
-        cloud_paths = sorted(cloud_dir.glob("*.png"))
-        if not cloud_paths:
-            raise FileNotFoundError(f"Nenhuma nuvem encontrada em {cloud_dir}")
-
-        placements = [
-            (120, 105, 13.0, 220, 110),
-            (520, 205, 18.0, 250, 125),
-            (930, 95, 15.0, 230, 115),
-            (1380, 290, 20.0, 260, 130),
-            (1780, 150, 12.0, 220, 110),
-        ]
-
-        clouds = []
+    def _create_scrolling(self, folder, placements):
+        directory = self.scenery_assets / folder
+        paths = sorted(directory.glob("*.png"))
+        if not paths:
+            raise FileNotFoundError(f"Assets ausentes: {directory}")
+        sprites = []
         for index, (x, y, speed, max_w, max_h) in enumerate(placements):
-            image = self._load_image(
-                f"nuvens/{cloud_paths[index % len(cloud_paths)].name}"
-            )
-            clouds.append(
-                ScrollingSprite(image, x, y, speed, max_w, max_h)
-            )
-        return clouds
+            image = pygame.image.load(str(paths[index % len(paths)])).convert_alpha()
+            factor = min(max_w / image.get_width(), max_h / image.get_height(), 1)
+            image = pygame.transform.smoothscale(
+                image, (round(image.get_width() * factor),
+                        round(image.get_height() * factor)))
+            sprites.append({"image": image, "x": float(x), "y": y,
+                            "speed": speed, "rect": image.get_rect(topleft=(x, y))})
+        return sprites
 
-    def _create_islands(self) -> list[ScrollingSprite]:
-        island_dir = self.scenery_assets / "ilhas"
-        island_paths = sorted(island_dir.glob("*.png"))
-        if not island_paths:
-            raise FileNotFoundError(f"Nenhuma ilha encontrada em {island_dir}")
-
-        placements = [
-            (260, 455, 12.0, 175, 175),
-            (850, 525, 16.0, 185, 185),
-            (1450, 420, 10.0, 165, 165),
-        ]
-
-        islands = []
-        for index, (x, y, speed, max_w, max_h) in enumerate(placements):
-            image = self._load_image(
-                f"ilhas/{island_paths[index % len(island_paths)].name}"
-            )
-            islands.append(
-                ScrollingSprite(image, x, y, speed, max_w, max_h)
-            )
-        return islands
-
-    def _create_players(self) -> list[AnimatedPlayer]:
-        player_root = self.menu_assets
-
-        player_one = AnimatedPlayer(
-            asset_root=player_root,
-            player_folder="assets player 1",
-            idle_folder="idle_flight",
-            moving_folder="movement",
-            position=(self.width * 0.28, self.height * 0.53),
-            controls={
-                "left": pygame.K_LEFT,
-                "right": pygame.K_RIGHT,
-                "up": pygame.K_UP,
-                "down": pygame.K_DOWN,
-            },
-            moving_prefix="movement_",
-            target_height=112,
-        )
-
-        players = [player_one]
-
+    def _create_players(self):
+        root = self.menu_assets
+        p1 = AnimatedPlayer(
+            root, "assets player 1", (self.width * .27, self.height * .55),
+            {"left": pygame.K_LEFT, "right": pygame.K_RIGHT,
+             "up": pygame.K_UP, "down": pygame.K_DOWN},
+            pygame.K_SPACE, 0)
+        players = [p1]
         if self.mode == "duo":
-            player_two = AnimatedPlayer(
-                asset_root=player_root,
-                player_folder="assets player 2",
-                idle_folder="idle_flight",
-                moving_folder="dash",
-                position=(self.width * 0.42, self.height * 0.68),
-                controls={
-                    "left": pygame.K_a,
-                    "right": pygame.K_d,
-                    "up": pygame.K_w,
-                    "down": pygame.K_s,
-                },
-                moving_prefix="frame_",
-                target_height=112,
-            )
-            players.append(player_two)
-
+            p2 = AnimatedPlayer(
+                root, "assets player 2", (self.width * .42, self.height * .70),
+                {"left": pygame.K_a, "right": pygame.K_d,
+                 "up": pygame.K_w, "down": pygame.K_s},
+                pygame.K_f, 1)
+            players.append(p2)
         return players
 
-    def handle_events(self, events: list[pygame.event.Event]) -> str | None:
+    def _load_projectiles(self):
+        base = self.menu_assets / "Assets_Projeteis_Players"
+        result = []
+        for folder in ("player_1_dourado", "player_2_azul"):
+            image = self._load_scaled(base / folder / "01_orbe_magico.png", (34, 42))
+            result.append(image)
+        return result
+
+    def handle_events(self, events):
         for event in events:
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
                     return "menu"
-                if event.key == pygame.K_p:
+                if event.key == pygame.K_p and self.end_state is None:
                     self.hud.paused = not self.hud.paused
-
             action = self.hud.handle_event(event)
-            if action in {"menu", "restart"}:
+            if action in ("menu", "restart"):
                 return action
-
         return None
 
-    def update(self, dt: float) -> None:
-        if self.hud.paused:
+    def _update_scrolling(self, sprites, dt):
+        for item in sprites:
+            item["x"] -= item["speed"] * dt
+            if item["x"] + item["rect"].width < 0:
+                item["x"] = self.width + item["rect"].width
+            item["rect"].topleft = (round(item["x"]), item["y"])
+
+    def _difficulty(self):
+        # A cada 20 segundos reduz o intervalo, até um mínimo seguro.
+        spawn_interval = max(.48, 1.65 - self.elapsed * .012)
+        # A velocidade aumenta gradualmente, com teto para manter a jogabilidade.
+        speed = min(255.0, 105.0 + self.elapsed * 2.0)
+        return spawn_interval, speed
+
+    def update(self, dt):
+        if self.hud.paused or self.end_state is not None:
+            if self.end_state is not None:
+                self.end_timer += dt
             return
 
-        for cloud in self.clouds:
-            cloud.update(dt, self.width)
-
-        for island in self.islands:
-            island.update(dt, self.width)
+        self.elapsed += dt
+        self._update_scrolling(self.clouds, dt)
+        self._update_scrolling(self.islands, dt)
 
         bounds = pygame.Rect(
-            8,
-            self.hud.playable_top,
-            self.width - 16,
-            self.height - self.hud.playable_top - 10,
-        )
-        for player in self.players:
+            8, self.hud.playable_top, self.width - 16,
+            self.height - self.hud.playable_top - 10)
+        for index, player in enumerate(self.players):
             player.update(dt, bounds)
+            if player.can_shoot():
+                start = (player.rect.centerx, player.rect.top + 12)
+                self.projectiles.append(
+                    Projectile(self.projectile_images[index], start, -560))
+
+        spawn_interval, enemy_speed = self._difficulty()
+        self.spawn_timer -= dt
+        living_players = [player for player in self.players if player.alive]
+        if self.spawn_timer <= 0 and living_players:
+            x = random.randint(60, self.width - 60)
+            self.enemies.append(Cicada(
+                self.enemy_asset_path, x, random.randint(-100, -55),
+                enemy_speed))
+            self.spawn_timer = spawn_interval
+
+        for enemy in self.enemies:
+            enemy.update(dt)
+            if enemy.state == "fly":
+                for player in living_players:
+                    if enemy.hitbox.colliderect(player.hitbox):
+                        if player.take_damage():
+                            enemy.hit()
+                        break
+            if enemy.state == "fly" and enemy.rect.top > self.height:
+                enemy.alive = False
+
+        for projectile in self.projectiles:
+            projectile.update(dt)
+            if not projectile.alive:
+                continue
+            for enemy in self.enemies:
+                if enemy.state == "fly" and projectile.rect.colliderect(enemy.hitbox):
+                    projectile.alive = False
+                    enemy.hit()
+                    self.score += self.enemy_base_score
+                    break
+
+        self.enemies = [enemy for enemy in self.enemies if enemy.alive]
+        self.projectiles = [shot for shot in self.projectiles if shot.alive]
 
         self._update_collectible(dt)
 
-    def _update_collectible(self, dt: float) -> None:
+        if self.score >= WIN_SCORE:
+            self.end_state = "victory"
+        elif all(not player.alive for player in self.players):
+            self.end_state = "defeat"
+
+    def _update_collectible(self, dt):
         if self.collectible is None:
             self.collectible_spawn_timer -= dt
             if self.collectible_spawn_timer <= 0:
-                x = random.randint(90, self.width - 90)
-                y = random.randint(155, self.height - 100)
-                self.collectible = PawCollectible(self.pickup_image, (x, y))
+                x = random.randint(70, self.width - 70)
+                y = random.randint(self.hud.playable_top + 35, self.height - 80)
+                self.collectible = {
+                    "x": x, "y": y, "age": 0.0,
+                    "rect": self.pickup_image.get_rect(center=(x, y))}
             return
-
-        self.collectible.update(dt)
-
-        # A patinha desaparece se não for recolhida dentro do tempo limite.
-        if self.collectible.age >= self.collectible.duration:
+        item = self.collectible
+        item["age"] += dt
+        bob = math.sin(item["age"] * 4) * 6
+        item["rect"].center = (item["x"], round(item["y"] + bob))
+        if item["age"] >= 12:
             self.collectible = None
-            self.collectible_spawn_timer = random.uniform(7.0, 12.0)
+            self.collectible_spawn_timer = random.uniform(8, 14)
             return
-
-        for player_index, player in enumerate(self.players):
-            if player.hitbox.colliderect(self.collectible.rect):
-                self._collect_extra_life(player_index)
+        for index, player in enumerate(self.players):
+            if player.alive and player.hitbox.colliderect(item["rect"]):
+                self._collect_extra_life(index)
                 self.collectible = None
-                self.collectible_spawn_timer = random.uniform(8.0, 14.0)
+                self.collectible_spawn_timer = random.uniform(8, 14)
                 break
 
-    def _collect_extra_life(self, collector_index: int) -> None:
+    def _collect_extra_life(self, collector_index):
         collector = self.players[collector_index]
-
-        # Primeiro, a vida vai para quem recolheu, se ele estiver ferido.
         if collector.lives < 3:
             collector.lives += 1
             return
-
-        # No duo, se quem recolheu já está com três vidas, transfere
-        # a vida ao parceiro caso ele esteja com menos de três.
         if self.mode == "duo":
             partner = self.players[1 - collector_index]
             if partner.lives < 3:
                 partner.lives += 1
                 return
+        self.score += 100
 
-        # Só converte em pontos quando todos os jogadores estão completos.
-        self.score += self.pickup_points
-
-    def draw(self) -> None:
+    def draw(self):
         self.screen.blit(self.background, (0, 0))
-
-        for cloud in self.clouds:
-            cloud.draw(self.screen)
-
-        for island in self.islands:
-            island.draw(self.screen)
-
+        for group in (self.clouds, self.islands):
+            for item in group:
+                self.screen.blit(item["image"], item["rect"])
         if self.collectible is not None:
-            self.collectible.draw(self.screen)
-
+            self.screen.blit(self.pickup_image, self.collectible["rect"])
+        for enemy in self.enemies:
+            enemy.draw(self.screen)
+        for projectile in self.projectiles:
+            projectile.draw(self.screen)
         for player in self.players:
             player.draw(self.screen)
-
         self.hud.update_hover(self.mouse_position)
         self.hud.draw(self.score, self.players)
 
+        # Barra de progresso para a meta de 25.000 pontos.
+        bar_width = 260
+        bar_rect = pygame.Rect((self.width - bar_width) // 2, 74, bar_width, 9)
+        pygame.draw.rect(self.screen, (35, 22, 57), bar_rect, border_radius=5)
+        progress = min(1.0, self.score / WIN_SCORE)
+        fill = bar_rect.copy()
+        fill.width = round(bar_width * progress)
+        pygame.draw.rect(self.screen, (246, 190, 74), fill, border_radius=5)
+
+        if self.end_state:
+            self._draw_end_screen()
+
+    def _draw_end_screen(self):
+        overlay = pygame.Surface((self.width, self.height), pygame.SRCALPHA)
+        overlay.fill((12, 7, 28, 205))
+        self.screen.blit(overlay, (0, 0))
+        title = "VITORIA!" if self.end_state == "victory" else "FIM DE JOGO"
+        color = (255, 220, 120) if self.end_state == "victory" else (255, 130, 130)
+        text = self.font.render(title, True, color)
+        score = self.font.render(f"PONTUACAO: {self.score}", True, (255, 255, 255))
+        hint = pygame.font.Font(None, 28).render(
+            "ESC - voltar ao menu", True, (230, 220, 245))
+        self.screen.blit(text, text.get_rect(center=(self.width // 2, self.height // 2 - 45)))
+        self.screen.blit(score, score.get_rect(center=(self.width // 2, self.height // 2 + 5)))
+        self.screen.blit(hint, hint.get_rect(center=(self.width // 2, self.height // 2 + 55)))
