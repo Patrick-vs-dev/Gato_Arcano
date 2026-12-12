@@ -5,8 +5,10 @@ import pygame
 
 class Menu:
 
-    def __init__(self, window):
+    def __init__(self, window, audio_manager=None):
         self.window = window
+        self.audio_manager = audio_manager
+        self.hovered_action = None
         self.width, self.height = window.get_size()
 
         # Caminho principal dos assets
@@ -164,11 +166,13 @@ class Menu:
                     for action, rect in self.button_positions.items():
 
                         if rect.collidepoint(event.pos):
+                            if self.audio_manager:
+                                self.audio_manager.play_effect("interface.confirmar")
                             return action
 
         return None
 
-    def draw(self):
+    def draw(self, mouse_position=None):
 
         # Cenário
         self.window.blit(self.background, (0, 0))
@@ -182,13 +186,19 @@ class Menu:
         self.window.blit(current_cat, self.cat_rect)
 
         # Botões
-        mouse_position = pygame.mouse.get_pos()
+        if mouse_position is None:
+            mouse_position = pygame.mouse.get_pos()
 
         for action, rect in self.button_positions.items():
 
             if rect.collidepoint(mouse_position):
+                if self.hovered_action != action and self.audio_manager:
+                    self.audio_manager.play_effect("interface.selecionar")
+                self.hovered_action = action
                 image = self.buttons[action]["hover"]
             else:
+                if self.hovered_action == action:
+                    self.hovered_action = None
                 image = self.buttons[action]["normal"]
 
             self.window.blit(image, rect)

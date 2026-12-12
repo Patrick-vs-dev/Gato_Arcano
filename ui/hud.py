@@ -8,10 +8,11 @@ class GameHUD:
 
     UI_SCALE = 0.80  # Redução uniforme de 20% dos assets da interface.
 
-    def __init__(self, screen: pygame.Surface, assets_root: Path, mode: str):
+    def __init__(self, screen: pygame.Surface, assets_root: Path, mode: str, audio_manager=None):
         self.screen = screen
         self.width, self.height = screen.get_size()
         self.mode = mode
+        self.audio_manager = audio_manager
         self.ui_root = assets_root / "Assets_UI_Gato_Arcano"
         self.controls_root = assets_root / "Assets_UI_Controles_Gato_Arcano"
 
@@ -147,7 +148,9 @@ class GameHUD:
 
     def _apply_volume(self) -> None:
         volume = (0.0, 0.25, 0.60, 1.0)[self.volume_level]
-        if pygame.mixer.get_init():
+        if self.audio_manager is not None:
+            self.audio_manager.set_volume_level(self.volume_level)
+        elif pygame.mixer.get_init():
             pygame.mixer.music.set_volume(volume)
 
     def update_hover(self, mouse_position: tuple[int, int]) -> None:
