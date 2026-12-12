@@ -9,7 +9,7 @@ from ui.hud import GameHUD
 
 LOGICAL_WIDTH = 1280
 LOGICAL_HEIGHT = 720
-WIN_SCORE = 25000
+WIN_SCORE = 10000
 
 
 def load_animation(folder: Path, prefix: str, height: int) -> list[pygame.Surface]:
@@ -116,22 +116,35 @@ class AnimatedPlayer:
             int(bool(keys[self.controls["down"]])) - int(bool(keys[self.controls["up"]])),
         )
         moving = direction.length_squared() > 0
-        old_facing = self.facing_right
+        left_pressed = bool(keys[self.controls["left"]])
+        right_pressed = bool(keys[self.controls["right"]])
+
+        # Turning é uma animação específica do comando de retorno:
+        # seta esquerda no P1 e A no P2. Ela não é acionada ao virar para a direita.
+        if left_pressed and self.facing_right and self.state != "turn":
+            self.facing_right = False
+            self._set_state("turn")
 
         if moving:
             direction = direction.normalize()
             self.position += direction * self.speed * dt
-            if direction.x:
-                self.facing_right = direction.x > 0
-            # A animação turning toca quando a direção horizontal é invertida.
-            if direction.x and old_facing != self.facing_right:
-                self._set_state("turn")
-            elif self.state == "turn" and self.frame_index < len(self.animations["turn"]) - 1:
-                pass
+
+            # O retorno para a direita apenas muda a orientação; não toca turning.
+            if right_pressed and not left_pressed:
+                self.facing_right = True
+
+            if self.state == "turn":
+                turn_duration = len(self.animations["turn"]) * 0.12
+                if self.state_timer >= turn_duration:
+                    self._set_state("move")
             else:
                 self._set_state("move")
         else:
-            if self.was_moving:
+            if self.state == "turn":
+                turn_duration = len(self.animations["turn"]) * 0.12
+                if self.state_timer >= turn_duration:
+                    self._set_state("idle")
+            elif self.was_moving:
                 self._set_state("stop")
             elif self.state == "stop" and self.frame_index < len(self.animations["stop"]) - 1:
                 pass
@@ -180,7 +193,7 @@ class AnimatedPlayer:
         return True
 
     def can_shoot(self):
-        if not self.alive or self.state in ("damage", "death"):
+        if not self.alive or self.state in ("turn", "damage", "death"):
             return False
         if self.shoot_cooldown > 0:
             return False
@@ -200,9 +213,10 @@ class AnimatedPlayer:
 
 
 class Projectile:
-    """Projétil animado: voo com quatro quadros e impacto com dois quadros."""
+    """Projétil animado que avança horizontalmente da esquerda para a direita."""
 
-    def __init__(self, flight_frames, impact_frames, position, velocity, audio=None, player_index=0):
+    def __init__(self, flight_frames, impact_frames, position, velocity,
+                 audio=None, player_index=0):
         self.flight_frames = flight_frames
         self.impact_frames = impact_frames
         self.frames = flight_frames
@@ -210,7 +224,7 @@ class Projectile:
         self.frame_timer = 0.0
         self.image = self.frames[0]
         self.position = pygame.Vector2(position)
-        self.velocity = velocity
+        self.velocity = float(velocity)
         self.rect = self.image.get_rect(center=position)
         self.alive = True
         self.impacting = False
@@ -237,12 +251,17 @@ class Projectile:
                 self.alive = False
             else:
                 self.frame_index = 0
+
         if not self.impacting:
-            self.position.y += self.velocity * dt
-            if self.rect.bottom < 0 or self.rect.top > LOGICAL_HEIGHT:
-                self.alive = False
+            # Os jogadores ficam à esquerda e as cigarras vêm da direita.
+            self.position.x += self.velocity * dt
+
         self.image = self.frames[min(self.frame_index, len(self.frames) - 1)]
-        self.rect = self.image.get_rect(center=(round(self.position.x), round(self.position.y)))
+        self.rect = self.image.get_rect(
+            center=(round(self.position.x), round(self.position.y))
+        )
+        if not self.impacting and self.rect.left > LOGICAL_WIDTH:
+            self.alive = False
 
     def draw(self, surface):
         surface.blit(self.image, self.rect)
@@ -330,98 +349,169 @@ class Cicada:
         surface.blit(self.image, self.rect)
 
 
+
 class GameOverScreen:
-    """Tela final com arte original, pontuação e botões clicáveis."""
+    """Tela final com composição independente para derrota e vitória."""
 
-    DIGIT_NAMES = {
-        "0": "numero_zero", "1": "numero_um", "2": "numero_dois",
-        "3": "numero_tres", "4": "numero_quatro", "5": "numero_cinco",
-        "6": "numero_seis", "7": "numero_sete", "8": "numero_oito",
-        "9": "numero_nove",
-    }
-
-    def __init__(self, screen, game_over_root):
+    def __init__(self, screen, game_over_root, victory_root, mode="solo"):
         self.screen = screen
-        self.root = game_over_root
-        self.background = self._load("background/fundo_game_over.png", (760, 448))
-        self.panel = self._load("ui/painel_game_over.png", (490, 512))
-        self.score_panel = self._load("ui/painel_pontuacao_final.png", (340, 111))
-        self.retry = self._load("botoes/botao_tentar_novamente.png", (370, 63))
-        self.menu = self._load("botoes/botao_menu_principal.png", (372, 71))
-        numbers = self.root / "numeros"
-        self.digits = {}
-        for char, filename in self.DIGIT_NAMES.items():
-            path = numbers / f"{filename}.png"
-            if not path.is_file():
-                raise FileNotFoundError(f"Número da tela final não encontrado: {path}")
-            image = pygame.image.load(str(path)).convert_alpha()
-            # Mantém uma pequena margem transparente para não cortar contornos
-            # e usa a altura real do PNG já recortado.
-            target_height = 46
-            scale = target_height / max(1, image.get_height())
-            size = (max(1, round(image.get_width() * scale)), target_height)
-            self.digits[char] = pygame.transform.smoothscale(image, size)
+        self.root = Path(game_over_root)
+        self.victory_root = Path(victory_root)
+        self.mode = mode
+        self.width, self.height = screen.get_size()
+        self.scale = min(self.width / 1280, self.height / 720)
+        self._build_game_over()
+        self._build_victory()
 
-        self.background_rect = self.background.get_rect(topleft=(14, 72))
-        self.panel_rect = self.panel.get_rect(topright=(1268, 12))
-        self.retry_rect = self.retry.get_rect(topleft=(20, 555))
-        self.menu_rect = self.menu.get_rect(topleft=(20, 634))
-        self.score_rect = self.score_panel.get_rect(topleft=(405, 563))
-        self.font = pygame.font.Font(None, 50)
-        self.small_font = pygame.font.Font(None, 26)
+    def _size(self, width, height):
+        return (max(1, round(width * self.scale)),
+                max(1, round(height * self.scale)))
 
-    def _load(self, relative, size):
-        path = self.root / relative
+    def _load(self, path, size=None, cover=False):
         if not path.is_file():
-            raise FileNotFoundError(f"Asset da tela final não encontrado: {path}")
+            raise FileNotFoundError(f"Asset não encontrado: {path}")
         image = pygame.image.load(str(path)).convert_alpha()
-        return pygame.transform.smoothscale(image, size)
+        if cover:
+            target_w, target_h = self.width, self.height
+            factor = max(target_w / image.get_width(), target_h / image.get_height())
+            scaled = pygame.transform.smoothscale(
+                image, (max(1, round(image.get_width() * factor)),
+                        max(1, round(image.get_height() * factor))))
+            crop = pygame.Rect((scaled.get_width()-target_w)//2,
+                               (scaled.get_height()-target_h)//2,
+                               target_w, target_h)
+            return scaled.subsurface(crop).copy()
+        if size:
+            image = pygame.transform.smoothscale(image, size)
+        return image
+
+    def _build_game_over(self):
+        # O background já contém os dois gatos e deve cobrir toda a tela.
+        self.game_background = self._load(
+            self.root / "background" / "fundo_game_over.png", cover=True)
+        ui = self.root / "ui"
+        buttons = self.root / "botoes"
+
+        self.game_title = self._load(
+            ui / "Game Over em Ouro e Roxo.png", self._size(540, 180))
+        self.game_score_panel = self._load(
+            ui / "Placar Final Roxo e Dourado.png", self._size(440, 156))
+        self.game_retry = self._load(
+            buttons / "reiniciar.png", self._size(330, 67))
+        self.game_menu = self._load(
+            buttons / "menu_principal.png", self._size(330, 68))
+
+        cx = self.width // 2
+        self.game_title_rect = self.game_title.get_rect(
+            center=(cx, round(self.height * .19)))
+        self.game_score_rect = self.game_score_panel.get_rect(
+            center=(cx, round(self.height * .43)))
+        self.game_retry_rect = self.game_retry.get_rect(
+            center=(cx, round(self.height * .64)))
+        self.game_menu_rect = self.game_menu.get_rect(
+            center=(cx, round(self.height * .76)))
+
+        # Os dígitos próprios da pasta game_over são pequenos, transparentes
+        # e têm dimensões consistentes; usamos todos de 0 a 9.
+        self.digits = {}
+        digits_root = self.root / "numeros"
+        digit_height = max(1, round(48 * self.scale))
+        for number in range(10):
+            path = digits_root / f"numero_{number}.png"
+            source = self._load(path)
+            factor = digit_height / max(1, source.get_height())
+            self.digits[str(number)] = pygame.transform.smoothscale(
+                source, (max(1, round(source.get_width()*factor)), digit_height))
+
+    def _build_victory(self):
+        # O background também cobre a tela inteira; os elementos são
+        # escalados separadamente para preservar a composição.
+        self.victory_background = self._load(
+            self.victory_root / "background_victory.png", cover=True)
+        banner_path = next(
+            (p for p in self.victory_root.iterdir()
+             if p.is_file() and p.suffix.lower() == ".png"
+             and "Pixelada" in p.name),
+            None)
+        if banner_path is None:
+            raise FileNotFoundError(
+                f"Banner de vitória não encontrado em {self.victory_root}")
+        self.victory_banner = self._load(banner_path, self._size(690, 276))
+
+        cat_name = ("gato_rosa_vitoria_separado.png" if self.mode == "solo"
+                    else "gatos_vitoria_dupla_separado.png")
+        cat_max = (260, 390) if self.mode == "solo" else (350, 390)
+        self.victory_cat = self._load(
+            self.victory_root / cat_name, self._size(*cat_max))
+        self.victory_retry = self._load(
+            self.victory_root / "reiniciar.png", self._size(260, 53))
+        self.victory_menu = self._load(
+            self.victory_root / "menu_principal.png", self._size(260, 54))
+
+        cx = self.width // 2
+        self.victory_banner_rect = self.victory_banner.get_rect(
+            center=(cx, round(self.height * .22)))
+        self.victory_cat_rect = self.victory_cat.get_rect(
+            center=(cx, round(self.height * .62)))
+        self.victory_retry_rect = self.victory_retry.get_rect(
+            center=(round(cx - 145*self.scale), round(self.height * .91)))
+        self.victory_menu_rect = self.victory_menu.get_rect(
+            center=(round(cx + 145*self.scale), round(self.height * .91)))
 
     def handle_event(self, event):
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-            if self.retry_rect.collidepoint(event.pos):
-                return "restart"
-            if self.menu_rect.collidepoint(event.pos):
-                return "menu"
+            if self.current_state == "victory":
+                if self.victory_retry_rect.collidepoint(event.pos):
+                    return "restart"
+                if self.victory_menu_rect.collidepoint(event.pos):
+                    return "menu"
+            else:
+                if self.game_retry_rect.collidepoint(event.pos):
+                    return "restart"
+                if self.game_menu_rect.collidepoint(event.pos):
+                    return "menu"
         return None
 
     def draw(self, score, victory=False, mouse_position=(0, 0)):
-        self.screen.fill((20, 7, 45))
-        self.screen.blit(self.background, self.background_rect)
-        self.screen.blit(self.panel, self.panel_rect)
-
+        self.current_state = "victory" if victory else "defeat"
         if victory:
-            # A arte fornecida traz "GAME OVER"; cobrimos apenas o letreiro central
-            # para apresentar VITÓRIA sem deformar os ornamentos da moldura.
-            title_cover = pygame.Rect(self.panel_rect.x + 88, self.panel_rect.y + 78, 314, 150)
-            pygame.draw.rect(self.screen, (52, 0, 79), title_cover, border_radius=22)
-            title = self.font.render("VITÓRIA!", True, (255, 218, 105))
-            self.screen.blit(title, title.get_rect(center=title_cover.center))
+            self.screen.blit(self.victory_background, (0, 0))
+            self.screen.blit(self.victory_cat, self.victory_cat_rect)
+            self.screen.blit(self.victory_banner, self.victory_banner_rect)
+            self.screen.blit(self.victory_retry, self.victory_retry_rect)
+            self.screen.blit(self.victory_menu, self.victory_menu_rect)
+            buttons = ((self.victory_retry, self.victory_retry_rect),
+                       (self.victory_menu, self.victory_menu_rect))
+        else:
+            self.screen.blit(self.game_background, (0, 0))
+            # Sem a moldura/painel de fundo: somente os elementos individuais
+            # sobre o cenário em tela cheia.
+            self.screen.blit(self.game_title, self.game_title_rect)
+            self.screen.blit(self.game_score_panel, self.game_score_rect)
+            self.screen.blit(self.game_retry, self.game_retry_rect)
+            self.screen.blit(self.game_menu, self.game_menu_rect)
 
-        self.screen.blit(self.retry, self.retry_rect)
-        self.screen.blit(self.menu, self.menu_rect)
-        self.screen.blit(self.score_panel, self.score_rect)
+            score_text = str(max(0, min(WIN_SCORE, int(score))))
+            images = [self.digits[ch] for ch in score_text]
+            gap = max(2, round(8 * self.scale))
+            total = sum(img.get_width() for img in images) + gap * (len(images)-1)
+            x = self.game_score_rect.centerx - total // 2
+            y = self.game_score_rect.centery + round(22*self.scale)
+            for img in images:
+                self.screen.blit(img, img.get_rect(midleft=(x, y)))
+                x += img.get_width() + gap
+            buttons = ((self.game_retry, self.game_retry_rect),
+                       (self.game_menu, self.game_menu_rect))
 
-        text = str(max(0, min(WIN_SCORE, int(score))))
-        gap = 3
-        widths = [self.digits[char].get_width() for char in text]
-        total = sum(widths) + gap * (len(text) - 1)
-        start_x = self.score_rect.centerx - total // 2
-        x = start_x
-        for char in text:
-            digit = self.digits[char]
-            y = self.score_rect.centery - digit.get_height() // 2
-            self.screen.blit(digit, (x, y))
-            x += digit.get_width() + gap
-
-        if self.retry_rect.collidepoint(mouse_position):
-            pygame.draw.rect(self.screen, (255, 225, 130), self.retry_rect, 2, border_radius=18)
-        if self.menu_rect.collidepoint(mouse_position):
-            pygame.draw.rect(self.screen, (255, 225, 130), self.menu_rect, 2, border_radius=18)
+        for image, rect in buttons:
+            if rect.collidepoint(mouse_position):
+                pygame.draw.rect(self.screen, (255, 225, 130), rect,
+                                 max(1, round(2*self.scale)),
+                                 border_radius=max(1, round(12*self.scale)))
 
 
 class Level1:
-    """Fase solo/duo, combate, áudio, meta de 25 mil e telas finais."""
+    """Fase solo/duo, combate, áudio, meta de 10 mil e telas finais."""
 
     def __init__(self, screen, mode="solo", audio_manager=None):
         if mode not in {"solo", "duo"}:
@@ -437,6 +527,7 @@ class Level1:
         self.level_assets = images_root / "level" / "Assets_Cenario_Gato_Arcano"
         self.ui_assets = images_root / "controls_and_ui"
         self.game_over_root = images_root / "game_over"
+        self.victory_root = images_root / "victory"
 
         self.background = self._load_background(images_root / "menu" / "background fase.png")
         self.clouds = self._create_scrolling("nuvens", [
@@ -464,7 +555,7 @@ class Level1:
         self.font = pygame.font.Font(None, 42)
         self.end_state = None
         self.victory_pending = False
-        self.end_screen = GameOverScreen(self.screen, self.game_over_root)
+        self.end_screen = GameOverScreen(self.screen, self.game_over_root, self.victory_root, self.mode)
         self.enemy_base_score = 250
         self.audio_end_started = False
         if self.audio:
@@ -520,19 +611,45 @@ class Level1:
     def _load_projectile_animations(self):
         base = self.character_root / "Assets_Projeteis_Players"
         flight, impact = [], []
+
+        def fit_frame(path, canvas_size):
+            if not path.is_file():
+                raise FileNotFoundError(f"Asset de projétil não encontrado: {path}")
+            source = pygame.image.load(str(path)).convert_alpha()
+            max_width, max_height = canvas_size
+            factor = min(
+                max_width / max(1, source.get_width()),
+                max_height / max(1, source.get_height()),
+            )
+            size = (
+                max(1, round(source.get_width() * factor)),
+                max(1, round(source.get_height() * factor)),
+            )
+            source = pygame.transform.smoothscale(source, size)
+            canvas = pygame.Surface(canvas_size, pygame.SRCALPHA)
+            canvas.blit(source, source.get_rect(center=canvas.get_rect().center))
+            return canvas
+
         for folder in ("player_1_dourado", "player_2_azul"):
             path = base / folder
+            # Os sprites 03 e 04 já apontam para a direita. Mantemos sua
+            # orientação e apenas encaixamos cada quadro sem deformá-lo.
+            # Usa o disparo de energia: é o sprite horizontal com ponta
+            # voltada para a direita. Não alternamos desenhos de formatos
+            # diferentes como se fossem quadros da mesma animação.
             flight_frames = [
-                self._load_scaled(path / filename, (34, 42))
-                for filename in ("01_orbe_magico.png", "02_orbe_magico_alternativo.png",
-                                 "03_projetil_estrela.png", "04_disparo_energia.png")
+                fit_frame(path / "04_disparo_energia.png", (58, 34))
             ]
             impact_frames = [
-                self._load_scaled(path / filename, (44, 44))
-                for filename in ("05_explosao_impacto.png", "06_fragmentos_magicos.png")
+                fit_frame(path / filename, (48, 44))
+                for filename in (
+                    "05_explosao_impacto.png",
+                    "06_fragmentos_magicos.png",
+                )
             ]
             flight.append(flight_frames)
             impact.append(impact_frames)
+
         return flight, impact
 
     def handle_events(self, events):
@@ -623,10 +740,11 @@ class Level1:
         for index, player in enumerate(self.players):
             player.update(dt, bounds)
             if player.can_shoot():
-                start = (player.rect.centerx, player.rect.top + 12)
+                # O gato dispara sempre para a direita, em direção às cigarras.
+                start = (player.rect.right + 8, player.rect.centery)
                 self.projectiles.append(Projectile(
                     self.projectile_frames[index], self.impact_frames[index],
-                    start, -560, self.audio, index))
+                    start, 560, self.audio, index))
 
         living_players = [player for player in self.players if player.alive]
 
