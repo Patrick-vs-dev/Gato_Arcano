@@ -1,6 +1,10 @@
 from pathlib import Path
+import random
+import math
 
 import pygame
+
+from ui.hud import GameHUD
 
 
 LOGICAL_WIDTH = 1280
@@ -24,6 +28,7 @@ class AnimatedPlayer:
         self.asset_root = asset_root
         self.player_folder = player_folder
         self.controls = controls
+        self.lives = 3
         self.speed = 285.0
         self.animation_interval = 0.12
         self.animation_timer = 0.0
@@ -188,6 +193,26 @@ class ScrollingSprite:
         surface.blit(self.image, self.rect)
 
 
+class PawCollectible:
+    """Patinha coletável que aparece em posições aleatórias da fase."""
+
+    def __init__(self, image: pygame.Surface, position: tuple[int, int]):
+        self.image = image
+        self.base_y = float(position[1])
+        self.x = float(position[0])
+        self.rect = image.get_rect(center=position)
+        self.age = 0.0
+        self.duration = 12.0
+
+    def update(self, dt: float) -> None:
+        self.age += dt
+        bob = math.sin(self.age * 4.0) * 7.0
+        self.rect.center = (round(self.x), round(self.base_y + bob))
+
+    def draw(self, surface: pygame.Surface) -> None:
+        surface.blit(self.image, self.rect)
+
+
 class Level1:
     """Primeira fase: cenário mágico com suporte a um ou dois jogadores."""
 
@@ -198,7 +223,7 @@ class Level1:
         self.screen = screen
         self.width, self.height = screen.get_size()
         self.mode = mode
-        self.paused = False
+        self.mouse_position = (0, 0)
 
         project_root = Path(__file__).resolve().parents[1]
         self.menu_assets = project_root / "assets" / "imagens" / "menu"
@@ -213,6 +238,19 @@ class Level1:
         self.clouds = self._create_clouds()
         self.islands = self._create_islands()
         self.players = self._create_players()
+        self.score = 0
+        self.pickup_points = 100
+        self.pickup_image = self._load_ui_image(
+            "Assets_UI_Controles_Gato_Arcano/icones/patinha.png",
+            (48, 42),
+        )
+        self.collectible = None
+        self.collectible_spawn_timer = random.uniform(7.0, 11.0)
+        self.hud = GameHUD(
+            self.screen,
+            self.menu_assets,
+            self.mode,
+        )
 
         self.font = pygame.font.Font(None, 30)
         self.title_font = pygame.font.Font(None, 38)
@@ -243,6 +281,17 @@ class Level1:
         if not path.is_file():
             raise FileNotFoundError(f"Asset de cenário não encontrado: {path}")
         return pygame.image.load(str(path)).convert_alpha()
+
+    def _load_ui_image(
+        self,
+        relative_path: str,
+        size: tuple[int, int],
+    ) -> pygame.Surface:
+        path = self.menu_assets / relative_path
+        if not path.is_file():
+            raise FileNotFoundError(f"Asset de interface não encontrado: {path}")
+        image = pygame.image.load(str(path)).convert_alpha()
+        return pygame.transform.smoothscale(image, size)
 
     def _create_clouds(self) -> list[ScrollingSprite]:
         cloud_dir = self.scenery_assets / "nuvens"
@@ -337,11 +386,16 @@ class Level1:
                 if event.key == pygame.K_ESCAPE:
                     return "menu"
                 if event.key == pygame.K_p:
-                    self.paused = not self.paused
+                    self.hud.paused = not self.hud.paused
+
+            action = self.hud.handle_event(event)
+            if action in {"menu", "restart"}:
+                return action
+
         return None
 
     def update(self, dt: float) -> None:
-        if self.paused:
+        if self.hud.paused:
             return
 
         for cloud in self.clouds:
@@ -350,9 +404,59 @@ class Level1:
         for island in self.islands:
             island.update(dt, self.width)
 
-        bounds = pygame.Rect(8, 55, self.width - 16, self.height - 70)
+        bounds = pygame.Rect(
+            8,
+            self.hud.playable_top,
+            self.width - 16,
+            self.height - self.hud.playable_top - 10,
+        )
         for player in self.players:
             player.update(dt, bounds)
+
+        self._update_collectible(dt)
+
+    def _update_collectible(self, dt: float) -> None:
+        if self.collectible is None:
+            self.collectible_spawn_timer -= dt
+            if self.collectible_spawn_timer <= 0:
+                x = random.randint(90, self.width - 90)
+                y = random.randint(155, self.height - 100)
+                self.collectible = PawCollectible(self.pickup_image, (x, y))
+            return
+
+        self.collectible.update(dt)
+
+        # A patinha desaparece se não for recolhida dentro do tempo limite.
+        if self.collectible.age >= self.collectible.duration:
+            self.collectible = None
+            self.collectible_spawn_timer = random.uniform(7.0, 12.0)
+            return
+
+        for player_index, player in enumerate(self.players):
+            if player.hitbox.colliderect(self.collectible.rect):
+                self._collect_extra_life(player_index)
+                self.collectible = None
+                self.collectible_spawn_timer = random.uniform(8.0, 14.0)
+                break
+
+    def _collect_extra_life(self, collector_index: int) -> None:
+        collector = self.players[collector_index]
+
+        # Primeiro, a vida vai para quem recolheu, se ele estiver ferido.
+        if collector.lives < 3:
+            collector.lives += 1
+            return
+
+        # No duo, se quem recolheu já está com três vidas, transfere
+        # a vida ao parceiro caso ele esteja com menos de três.
+        if self.mode == "duo":
+            partner = self.players[1 - collector_index]
+            if partner.lives < 3:
+                partner.lives += 1
+                return
+
+        # Só converte em pontos quando todos os jogadores estão completos.
+        self.score += self.pickup_points
 
     def draw(self) -> None:
         self.screen.blit(self.background, (0, 0))
@@ -363,41 +467,12 @@ class Level1:
         for island in self.islands:
             island.draw(self.screen)
 
+        if self.collectible is not None:
+            self.collectible.draw(self.screen)
+
         for player in self.players:
             player.draw(self.screen)
 
-        self._draw_hud()
+        self.hud.update_hover(self.mouse_position)
+        self.hud.draw(self.score, self.players)
 
-        if self.paused:
-            self._draw_pause_overlay()
-
-    def _draw_hud(self) -> None:
-        title = self.title_font.render("FASE 01", True, (255, 232, 178))
-        self.screen.blit(title, (24, 18))
-
-        mode_text = "MODO DUO" if self.mode == "duo" else "MODO SOLO"
-        mode_surface = self.font.render(mode_text, True, (255, 245, 220))
-        self.screen.blit(
-            mode_surface,
-            (self.width - mode_surface.get_width() - 24, 24),
-        )
-
-        help_text = "P: pausar  |  ESC: voltar ao menu"
-        help_surface = self.font.render(help_text, True, (255, 245, 220))
-        self.screen.blit(
-            help_surface,
-            (24, self.height - help_surface.get_height() - 18),
-        )
-
-    def _draw_pause_overlay(self) -> None:
-        overlay = pygame.Surface((self.width, self.height), pygame.SRCALPHA)
-        overlay.fill((15, 8, 35, 165))
-        self.screen.blit(overlay, (0, 0))
-
-        paused_text = self.title_font.render(
-            "PAUSADO", True, (255, 232, 178)
-        )
-        self.screen.blit(
-            paused_text,
-            paused_text.get_rect(center=(self.width // 2, self.height // 2)),
-        )

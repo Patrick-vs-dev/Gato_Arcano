@@ -30,6 +30,7 @@ class Game:
         self.level = None
         self.menu = Menu(self.canvas)
         self.running = True
+        self.viewport_rect = pygame.Rect(0, 0, *self.logical_size)
 
     @staticmethod
     def _get_display_size() -> tuple[int, int]:
@@ -69,10 +70,18 @@ class Game:
                 print(f"Opção selecionada: {action}")
 
         elif self.state == "playing" and self.level is not None:
-            action = self.level.handle_events(events)
+            logical_events = self._convert_mouse_events(events)
+            self.level.mouse_position = self._to_logical_position(
+                pygame.mouse.get_pos()
+            )
+            action = self.level.handle_events(logical_events)
+
             if action == "menu":
                 self.level = None
                 self.state = "menu"
+                return
+            if action == "restart":
+                self._start_level(self.level.mode)
                 return
 
             self.level.update(dt)
@@ -89,6 +98,25 @@ class Game:
         else:
             self.canvas.fill((18, 10, 35))
 
+    def _to_logical_position(self, position: tuple[int, int]) -> tuple[int, int]:
+        scale_x = LOGICAL_WIDTH / self.viewport_rect.width
+        scale_y = LOGICAL_HEIGHT / self.viewport_rect.height
+        return (
+            round((position[0] - self.viewport_rect.left) * scale_x),
+            round((position[1] - self.viewport_rect.top) * scale_y),
+        )
+
+    def _convert_mouse_events(self, events):
+        converted = []
+        for event in events:
+            if event.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP, pygame.MOUSEMOTION):
+                data = dict(event.dict)
+                data["pos"] = self._to_logical_position(event.pos)
+                converted.append(pygame.event.Event(event.type, data))
+            else:
+                converted.append(event)
+        return converted
+
     def _present(self) -> None:
         window_width, window_height = self.window.get_size()
         scale = min(
@@ -103,8 +131,8 @@ class Game:
         frame = pygame.transform.smoothscale(self.canvas, scaled_size)
 
         self.window.fill((0, 0, 0))
-        destination = frame.get_rect(
+        self.viewport_rect = frame.get_rect(
             center=(window_width // 2, window_height // 2)
         )
-        self.window.blit(frame, destination)
+        self.window.blit(frame, self.viewport_rect)
         pygame.display.flip()
